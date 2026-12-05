@@ -48,6 +48,36 @@ app.get('/api/bleed', rateLimit({ max: limits.bleed.max, windowMs: limits.bleed.
   }
 });
 
+// a shared receipt: the article and one count, never the reader's words; anyone may make one and anyone with the link may read it
+app.post('/api/shares', rateLimit({ max: limits.shares.max, windowMs: limits.shares.windowMs, message: 'Too many shares. Please wait a few minutes.' }), async (req, res, next) => {
+  try {
+    const { validateShare, publicShare, newCode } = require('./lib/shares');
+    const { value, error } = validateShare(req.body);
+    if (error) return res.status(400).json({ message: error });
+    const Share = require('./models/Share');
+    for (let tries = 0; tries < 4; tries += 1) {
+      try {
+        const doc = await Share.create({ ...value, code: newCode() });
+        return res.status(201).json({ share: publicShare(doc) });
+      } catch (err) { if (err.code !== 11000) throw err; }
+    }
+    return res.status(503).json({ message: 'Could not make a link. Please try again.' });
+  } catch (error) {
+    return next(error);
+  }
+});
+app.get('/api/shares/:code', rateLimit({ max: limits.bleed.max, windowMs: limits.bleed.windowMs, message: 'Too many requests. Please wait a few minutes.' }), async (req, res, next) => {
+  try {
+    const code = String(req.params.code || '');
+    if (!/^[a-z0-9]{8}$/.test(code)) return res.status(404).json({ message: 'This link is not known.' });
+    const doc = await require('./models/Share').findOne({ code }).lean();
+    if (!doc) return res.status(404).json({ message: 'This link is not known.' });
+    return res.json({ share: require('./lib/shares').publicShare(doc) });
+  } catch (error) {
+    return next(error);
+  }
+});
+
 // the companion's records: anyone may send them; a signed-in reader's rows (and her earlier sessions' rows) are tied to her account
 app.post('/api/companion/events', rateLimit({ max: limits.companion.max, windowMs: limits.companion.windowMs, message: 'Too many requests. Please wait a few minutes.' }), async (req, res, next) => {
   try {

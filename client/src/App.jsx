@@ -15,6 +15,7 @@ import CallTranscript from './pages/CallTranscript.jsx'
 import LiftReceipt from './pages/LiftReceipt.jsx'
 import NarrativeReceipt from './pages/NarrativeReceipt.jsx'
 import VaultReceipt from './pages/VaultReceipt.jsx'
+import SharedReceipt from './pages/SharedReceipt.jsx'
 import { VAULT_RECEIPT_ON } from './data/issue.js'
 import HoldReading from './pages/HoldReading.jsx'
 import HoldReceipt from './pages/HoldReceipt.jsx'
@@ -83,6 +84,7 @@ function App() {
       <Route path="/read" element={<Reading key="article-1" />} />
       <Route path="/read/2" element={<Reading key="article-2" article={article2} />} />
       <Route path="/read/2/call" element={<CallTranscript />} />
+      <Route path="/s/:code" element={<SharedReceipt />} />
       <Route path="/admin/*" element={<Admin />} />
       <Route path="/login" element={<Login />} />
       {/* reading and playing never need an account: the sign-in is asked once, at the door, and never as a gate */}

@@ -3,7 +3,7 @@ export const plate1 = {
   id: 1,
   numeral: 'I',
   title: 'Extradition & Cyber-Fraud',
-  prompt: 'Point on any of the flag',
+  prompt: 'Tap either flag to choose your story',
   size: { w: 349, h: 462 },
   flags: [
     {

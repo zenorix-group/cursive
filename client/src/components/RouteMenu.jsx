@@ -14,7 +14,7 @@ const pad = (n) => String(n).padStart(2, '0')
 
 const STATE_LABEL = { stored: 'Stored', ready: 'Ready', empty: 'Not yet' }
 // the row says only what the badge does not: the number leads, the badge carries the state, and "ready" adds a short note
-const STATE_NOTE = { stored: '', ready: 'Ready to read', empty: '' }
+const STATE_NOTE = { stored: '', ready: '', empty: '' }
 const NUMBERS = [1, 2, 3, 4, 5, 6, 7]
 const ARTICLE_NAME = { 1: 'The Questions You Left Open', 2: 'The Lines You Carried', ...Object.fromEntries([article3, article4, article5, article6, article7].map((a) => [a.number, a.title.join(' ')])) }
 
@@ -27,9 +27,10 @@ export function makeReceiptsItem(navigate) {
     wide: true,
     icon: <I.Receipt />,
     note: () => `${count()} of ${NUMBERS.length}`,
+    // a receipt that is not made yet opens its article instead of an empty receipt page
     sub: () => NUMBERS.map((n) => {
       const state = receiptStatus(n)
-      return { key: `receipt-${n}`, label: ARTICLE_NAME[n], num: pad(n), sublabel: STATE_NOTE[state], badge: STATE_LABEL[state], state, onClick: () => navigate(n === 1 ? '/receipt' : `/receipt/${n}`) }
+      return { key: `receipt-${n}`, label: ARTICLE_NAME[n], num: pad(n), sublabel: STATE_NOTE[state], badge: STATE_LABEL[state], state, onClick: () => navigate(state === 'empty' ? readPath(n) : receiptPath(n)) }
     }),
   }
 }
@@ -52,7 +53,7 @@ function RouteMenu() {
   const progress = useReadProgress(inArticle)
 
   useWaitingSign(!!user)
-  useBleed(pathname === '/reading-room' || pathname === '/', Boolean(user)) // the same list for everyone, until she signs in and agrees to the picks
+  useBleed(pathname === '/reading-room', Boolean(user)) // the same list for everyone, until she signs in and agrees to the picks
   const go = (path) => () => navigate(path)
   const top = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   const item = (key, label, icon, onClick) => ({ key, label, icon, onClick })
@@ -68,7 +69,9 @@ function RouteMenu() {
   // reader files, so a guest in an article still gets it, with a menu of only Sign in.
   // The home page (the reading room) gets the companion for everyone, so a guest sees the Overture, the Bleed and the rest too.
   // the landing page: the Blot and the Bleed for everyone, with the News tile and a way in
-  if (pathname === '/' && !override) page = { title: 'Cursive', items: user ? [room, account] : [account], newsOnly: true }
+  // (decided 2026-12-05 after outside feedback: no companion on the landing page at all; on phones it covered "Enter Cursive".
+  // The news strip and the Blot begin in the reading room.)
+  if (pathname === '/') page = null
   else if (!user) page = inArticle ? { title: `Reading · ${pad(n)}`, items: [account], bare: true } : pathname === '/reading-room' && override ? override : null
   else if (override) page = override
   else if (pathname === '/reading-room' || pathname === '/enter' || pathname === '/login') page = null
@@ -108,7 +111,10 @@ function RouteMenu() {
   // the Overture's News tile opens the shelf: the companion grows into the list of everything still open
   const news = { key: 'news', label: 'News', icon: <I.News />, onClick: () => setCompanion({ shelf: true }) }
   const receipts = page.items.find((entry) => entry.key === 'receipts') || makeReceiptsItem(navigate)
-  const withReceipts = page.bare ? page.items : page.newsOnly ? [...page.items, news] : [...page.items.filter((entry) => entry.key !== 'receipts'), news, receipts]
+  // how the Blot works: a guide with a short looping demo per gesture, in every menu
+  const guide = { key: 'guide', label: 'How it works', wide: true, icon: <I.Guide />, guide: true }
+  const base = page.bare ? page.items : page.newsOnly ? [...page.items, news] : [...page.items.filter((entry) => entry.key !== 'receipts'), news, receipts]
+  const withReceipts = [...base, guide]
   return <AssistiveTouch items={withReceipts} title={page.title} tone="light" progress={progress} fixed={inArticle} />
 }
 

@@ -114,3 +114,29 @@ button.receipt__back { width: 100%; padding: 0; border: 0; background: none; col
 .receipt__share-status { text-align: center; }
 /* on a phone the Blot sits over the foot of the page: about 84px below the buttons (this and the receipt's own padding) keeps it clear of them */
 @media (max-width: 899px) { .receipt-page { padding-bottom: 48px; } }
+
+/* the loader as a printer's proof: steps ticked off in turn, a hairline rule filling like a press run */
+.ov-proof { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; width: min(340px, 86vw); text-align: left; }
+.ov-proof li { display: grid; grid-template-columns: 30px 1fr; align-items: baseline; gap: 10px; font: 400 17px/1.35 var(--text); color: #3a3935; transition: opacity 0.4s ease, color 0.4s ease; }
+.ov-proof__mark { font: 700 11px/1 var(--sans, Inter, system-ui, sans-serif); letter-spacing: 0.12em; color: #8a857b; font-variant-numeric: tabular-nums; }
+.ov-proof li.is-done { color: #8a857b; }
+.ov-proof li.is-done .ov-proof__line { text-decoration: line-through; text-decoration-thickness: 1px; text-decoration-color: rgba(20, 22, 26, 0.35); }
+.ov-proof li.is-done .ov-proof__mark { color: #14161a; font-size: 13px; }
+.ov-proof li.is-now { color: #14161a; }
+.ov-proof li.is-now .ov-proof__mark { color: #14161a; }
+.ov-proof li.is-next { opacity: 0.45; }
+.ov-proof__rule { width: min(340px, 86vw); height: 1.5px; background: rgba(20, 22, 26, 0.12); overflow: hidden; }
+.ov-proof__rule span { display: block; height: 100%; background: #14161a; transform-origin: 0 50%; }
+@media (prefers-reduced-motion: reduce) { .ov-proof li { transition: none; } }
+
+/* the shared receipt a friend opens: the feat, never the answers, and the way in */
+.shared { width: min(560px, calc(100% - 32px)); margin: 0 auto; padding: 56px 0 72px; display: grid; gap: 14px; }
+.shared__eyebrow { margin: 0; font: 700 11px/1.2 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: #6d665b; }
+.shared__kicker { margin: 10px 0 0; font: italic 400 15px/1.3 var(--text); color: #4a443a; }
+.shared__title { margin: 0; font: 700 clamp(30px, 7vw, 44px)/1.05 var(--display, Georgia, serif); color: #14161a; }
+.shared__feat { margin: 14px 0 0; padding: 18px 0; border-top: 1.5px solid #14161a; border-bottom: 1px solid rgba(20, 22, 26, 0.2); display: grid; gap: 4px; }
+.shared__feat span { font: 700 11px/1.2 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: #6d665b; }
+.shared__feat strong { font: 700 28px/1.15 var(--display, Georgia, serif); color: #14161a; }
+.shared__note { margin: 0; font: 400 16px/1.5 var(--text); color: #3a3935; }
+.shared__cta { justify-self: start; margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; background: #14161a; color: #fbfbfa; font: 600 12px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; }
+.shared__cta:hover { background: #000; }

@@ -1094,7 +1094,9 @@
 }
 
 /* ---------- the Receipts list: number, title, status on one row ---------- */
-.at .at__content--list { display: grid; gap: 8px; }
+.at .at__content--list { display: flex; flex-direction: column; gap: 8px; }
+/* rows never shrink: a scrolling flex or grid list otherwise squeezes a row shorter than its words */
+.at .at__content--list > * { flex: 0 0 auto; }
 .at .at__content--list .at__row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: 58px; padding: 10px 14px 10px 14px; }
 .at .at__content--list .at__row-num { grid-column: 1; }
 .at .at__content--list .at__row-main { grid-column: 2; }
@@ -1105,3 +1107,64 @@
 .at .at__content--list .at__row-state { white-space: nowrap; flex: 0 0 auto; padding: 5px 9px 4px; }
 /* the list scrolls inside the panel: a soft fade at the foot, so a row is never left cut off by a hard edge */
 .at .at__panel > .at__content--list { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); padding-bottom: 14px; }
+
+/* ---------- "How the Blot works": looping demos inside the companion ---------- */
+.at .at-guide { display: grid; gap: 8px; }
+.at .at-guide__intro { margin: 2px 4px 4px; font: italic 400 13px/1.35 var(--text, Georgia, serif); color: rgba(20, 22, 26, 0.7); }
+.at .at-guide__card { margin: 0; display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 12px; border-radius: 18px; background: rgba(255, 255, 255, 0.4); border: 1px solid rgba(255, 255, 255, 0.75); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(20, 22, 26, 0.1); }
+.at .at-guide__scene { width: 92px; height: 55px; border-radius: 10px; background: rgba(20, 22, 26, 0.05); overflow: hidden; }
+.at .at-guide__card figcaption { display: grid; gap: 3px; min-width: 0; }
+.at .at-guide__card strong { font: 700 15px/1.2 var(--display, Georgia, serif); color: #14161a; }
+.at .at-guide__card span { font: 400 12.5px/1.35 Inter, system-ui, sans-serif; color: rgba(20, 22, 26, 0.72); }
+.gd-square { fill: rgba(255, 255, 255, 0.9); stroke: rgba(20, 22, 26, 0.55); stroke-width: 1; }
+.gd-finger { fill: rgba(20, 22, 26, 0.28); stroke: rgba(20, 22, 26, 0.5); stroke-width: 0.8; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.gd-ripple { fill: none; stroke: rgba(20, 22, 26, 0.45); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.gd-panel, .gd-card { fill: rgba(255, 255, 255, 0.75); stroke: rgba(20, 22, 26, 0.3); stroke-width: 0.8; opacity: 0; transform-box: fill-box; }
+.gd-panel { transform-origin: 100% 100%; }
+.gd-card { transform-origin: 50% 100%; }
+.gd-strip { fill: rgba(20, 22, 26, 0.85); opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+.gd-ink { fill: #14161a; transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); }
+.gd-ghost { fill: none; stroke: rgba(20, 22, 26, 0.55); stroke-width: 1; stroke-dasharray: 2 2; }
+.gd-drop { fill: #14161a; opacity: 0; transform-box: fill-box; transform-origin: 50% 0%; }
+
+/* tap: press, ripple, the panel grows out of the square and folds back */
+.gd-tap-finger { animation: gd-press 3.2s ease-in-out infinite; }
+.gd-tap-ripple { animation: gd-ripple 3.2s ease-out infinite 0.35s; }
+.gd-tap-panel { animation: gd-panel 3.2s cubic-bezier(0.32, 0.72, 0, 1) infinite; }
+@keyframes gd-press { 0%, 4% { opacity: 0; transform: scale(1.4); } 10%, 18% { opacity: 1; transform: scale(1); } 26%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes gd-ripple { 0% { opacity: 0.7; transform: scale(0.4); } 30%, 100% { opacity: 0; transform: scale(1.8); } }
+@keyframes gd-panel { 0%, 18% { opacity: 0; transform: scale(0.35); } 32%, 72% { opacity: 1; transform: scale(1); } 86%, 100% { opacity: 0; transform: scale(0.35); } }
+
+/* hold: the finger stays, the ink rises, then the square stretches into the strip */
+.gd-hold-finger { animation: gd-hold-press 3.6s ease-in-out infinite; }
+.gd-hold-ink { animation: gd-hold-ink 3.6s linear infinite; }
+.gd-hold-strip { animation: gd-hold-strip 3.6s cubic-bezier(0.32, 0.72, 0, 1) infinite; }
+@keyframes gd-hold-press { 0%, 4% { opacity: 0; transform: scale(1.4); } 10%, 46% { opacity: 1; transform: scale(1); } 52%, 100% { opacity: 0; } }
+@keyframes gd-hold-ink { 0%, 10% { transform: scaleY(0); opacity: 1; } 44% { transform: scaleY(1); opacity: 1; } 52%, 100% { transform: scaleY(1); opacity: 0; } }
+@keyframes gd-hold-strip { 0%, 46% { opacity: 0; transform: scaleX(0.23); } 60%, 86% { opacity: 1; transform: scaleX(1); } 96%, 100% { opacity: 0; transform: scaleX(0.23); } }
+
+/* double-tap: two quick presses, two ripples, the numbers card rises */
+.gd-double-finger { animation: gd-double-press 3.2s ease-in-out infinite; }
+.gd-double-r1 { animation: gd-ripple 3.2s ease-out infinite 0.2s; }
+.gd-double-r2 { animation: gd-ripple 3.2s ease-out infinite 0.5s; }
+.gd-double-card { animation: gd-card 3.2s cubic-bezier(0.32, 0.72, 0, 1) infinite; }
+@keyframes gd-double-press { 0%, 4% { opacity: 0; transform: scale(1.4); } 8% { opacity: 1; transform: scale(1); } 12% { transform: scale(1.25); } 16% { transform: scale(1); } 24%, 100% { opacity: 0; } }
+@keyframes gd-card { 0%, 22% { opacity: 0; transform: translateY(10px) scale(0.8); } 34%, 74% { opacity: 1; transform: translateY(0) scale(1); } 88%, 100% { opacity: 0; transform: translateY(6px) scale(0.9); } }
+
+/* in an article: the empty drop, a tap, the drop falls in (the game is on) */
+.gd-article-finger { animation: gd-press 3.4s ease-in-out infinite; }
+.gd-drop { animation: gd-drop 3.4s cubic-bezier(0.32, 0.72, 0, 1) infinite; }
+.gd-ghost { animation: gd-ghost 3.4s linear infinite; }
+@keyframes gd-drop { 0%, 20% { opacity: 0; transform: translateY(-10px) scaleY(1.3); } 34%, 82% { opacity: 1; transform: translateY(0) scaleY(1); } 94%, 100% { opacity: 0; } }
+@keyframes gd-ghost { 0%, 22% { opacity: 1; } 30%, 86% { opacity: 0; } 96%, 100% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .at-guide__scene * { animation: none !important; }
+  .gd-tap-panel, .gd-double-card, .gd-hold-strip, .gd-drop { opacity: 1; transform: none; }
+  .gd-ghost, .gd-hold-ink { opacity: 0; }
+}
+
+/* the one-time hint beside the Blot in the reading room */
+.at .at__hint { position: fixed; z-index: 56; margin: 0; padding: 8px 12px; pointer-events: none; max-width: calc(100vw - 40px); background: #14161a; color: #fbfbfa; border-radius: 14px 14px 4px 14px; font: 600 12.5px/1.3 Inter, system-ui, sans-serif; white-space: nowrap; box-shadow: 0 10px 26px rgba(20, 22, 26, 0.26); }
+.at[data-side='left'] .at__hint { border-radius: 14px 14px 14px 4px; }
+.at .at-guide-wrap { grid-column: 1 / -1; min-width: 0; }

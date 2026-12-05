@@ -12,6 +12,7 @@ import './HighlightsReading.css'
 import BrandLink from '../components/BrandLink.jsx'
 import AuthorAvatar from '../components/AuthorAvatar.jsx'
 import { useFiling, usePlainNext } from '../lib/companion.js'
+import ReceiptButton from '../components/ReceiptButton.jsx'
 
 const iconProps = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
 // the game switch for article 4: a highlighter, and a leaf
@@ -251,7 +252,7 @@ function HighlightsReading({ article = article4 }) {
                         </motion.span>
                       </AnimatePresence>
                     </p>
-                    <p className="hh__pointer">When you are ready, tap <b>File now</b> in the corner.</p>
+                    <ReceiptButton label="File your marks" />
                   </motion.div>
                 )}
               </AnimatePresence>

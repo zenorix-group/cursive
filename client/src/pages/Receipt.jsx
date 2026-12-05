@@ -18,6 +18,7 @@ import receiptExample from '../data/receiptExample.json'
 import './Receipt.css'
 import BrandLink from '../components/BrandLink.jsx'
 import ReceiptEnding from '../components/ReceiptEnding.jsx'
+import { SHARE_NOTE, shareReceiptLink } from '../lib/share.js'
 
 // once both receipts exist, the combined PDF goes to the signed-in reader's email; a message confirms it
 const mailCombined = () => {
@@ -81,7 +82,8 @@ function Receipt({ example = false }) {
       sharing.current = false
     }
   }
-  const shareReceipt = () => makePdf('share')
+  // the share is a link to a card that shows what she did, not what she wrote (the example page has nothing of hers to share)
+  const shareReceipt = async () => setShareStatus(example ? 'This is an example receipt; play the article to share your own.' : SHARE_NOTE[await shareReceiptLink(1, article.headline)])
 
   return (
     <main className="receipt-page">

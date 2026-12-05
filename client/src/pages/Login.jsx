@@ -55,8 +55,10 @@ function Login() {
   const location = useLocation()
   // creating an account is only open to someone who has been through onboarding (a first reading and its receipt);
   // everyone else can sign in, or is pointed to the start
-  const canCreate = onboardingDone()
+  // the "#create" links (Next article after a receipt or a plain read) only appear once she has read something, so arriving
+  // through one opens account creation even if this browser has no record of the onboarding (private window, cleared storage)
   const wantedCreate = window.location.hash === '#create'
+  const canCreate = onboardingDone() || wantedCreate
   // the door to the website, reached after the onboarding: the one place she is asked to sign in
   const atDoor = wantedCreate && canCreate
   const [consent, setConsent] = useState(false)
@@ -70,6 +72,8 @@ function Login() {
   const timer = useRef(null)
 
   useEffect(() => { document.title = 'Cursive – Sign in and create account' }, [])
+  // a "#create" link followed while already on this page still opens account creation
+  useEffect(() => { if (location.hash === '#create') setTab('create') }, [location.hash])
   const asked = useRef(false)
   useEffect(() => { if (atDoor && !asked.current) { asked.current = true; logCompanion('signin', { action: 'asked' }) } }, [atDoor])
   const notNow = () => { logCompanion('signin', { action: 'declined' }); navigate('/reading-room') }

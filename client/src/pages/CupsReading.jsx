@@ -12,6 +12,7 @@ import './CupsReading.css'
 import BrandLink from '../components/BrandLink.jsx'
 import AuthorAvatar from '../components/AuthorAvatar.jsx'
 import { useFiling, usePlainNext } from '../lib/companion.js'
+import ReceiptButton from '../components/ReceiptButton.jsx'
 
 const iconProps = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
 // the game switch for article 6: a cup of tea, and the tree
@@ -259,6 +260,7 @@ function CupsReading({ article = article6 }) {
         })}
 
         <div className="read__actions">
+          {game && <ReceiptButton />}
           {!game && <motion.button type="button" className="read__next" onClick={() => navigate(plainNext)} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}>Next article</motion.button>}
         </div>
       </article>

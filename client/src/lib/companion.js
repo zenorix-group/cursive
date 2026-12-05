@@ -114,6 +114,16 @@ export function doTap() {
   return rule
 }
 
+// files from a visible button at the end of the article (the same filing a tap on the Blot does), so the receipt never depends on
+// knowing the Blot's gestures. Returns false when the page has nothing to file yet (or its own filing is already under way).
+export function fileNow(from = 'button') {
+  if (!controls.file || controls.settled) return false
+  markFiled()
+  controls.file(from)
+  setCompanion({ swelled: false })
+  return true
+}
+
 // called by a reading page: true while its game is on; clears when the page goes away
 export function usePlaying(game) {
   const before = useRef(null)

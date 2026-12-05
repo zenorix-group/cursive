@@ -19,6 +19,7 @@ import './Receipt.css'
 import './LiftReceipt.css'
 import BrandLink from '../components/BrandLink.jsx'
 import ReceiptEnding from '../components/ReceiptEnding.jsx'
+import { SHARE_NOTE, shareReceiptLink } from '../lib/share.js'
 
 // once both receipts exist, the combined PDF goes to the signed-in reader's email; a message confirms it
 const mailCombined = () => {
@@ -91,7 +92,7 @@ function LiftReceipt() {
       sharing.current = false
     }
   }
-  const share = () => makePdf('share')
+  const share = async () => setShareStatus(SHARE_NOTE[await shareReceiptLink(2, article2.headline)])
 
   return <main className="receipt-page lift-receipt-page">
     <header className="receipt__bar"><BrandLink /></header>

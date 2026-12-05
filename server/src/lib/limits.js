@@ -11,5 +11,6 @@ module.exports = {
   highlights: { label: 'Hindsight Highlights receipt (AI)', max: 12, windowMs: WINDOW },
   bleed: { label: 'Bleed items (read)', max: 200, windowMs: WINDOW },
   companion: { label: 'Companion records (write)', max: 60, windowMs: WINDOW },
+  shares: { label: 'Shared receipt links (write)', max: 30, windowMs: WINDOW },
   combined: { label: 'Combined receipt email', max: 5, windowMs: HOUR },
 };

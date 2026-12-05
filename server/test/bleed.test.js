@@ -62,3 +62,15 @@ test('an item can name topics from the fixed list, once each', () => {
   assert.deepEqual(validateBleedItem({ kind: 'news', title: 'x' }).value.topics, []);
   assert.equal(validateBleedItem({ kind: 'news', title: 'x', topics: ['gossip'] }).error.field, 'topics');
 });
+
+test('a shared receipt keeps only the article and a count, and says it in the server\'s own words', () => {
+  const { validateShare, feat, publicShare, newCode } = require('../src/lib/shares');
+  assert.deepEqual(validateShare({ article: 1, value: 3, note: 'my secret question' }).value, { article: 1, value: 3 });
+  assert.equal(validateShare({ article: 9, value: 3 }).error, 'Unknown article.');
+  assert.equal(validateShare({ article: 1, value: 0 }).error, 'Nothing to share yet.');
+  assert.equal(validateShare({ article: 1, value: 2.5 }).error, 'Nothing to share yet.');
+  assert.equal(feat({ article: 1, value: 1 }), '1 question asked');
+  assert.equal(feat({ article: 4, value: 5 }), '5 sentences marked');
+  assert.deepEqual(Object.keys(publicShare({ _id: 'x', code: 'abcd2345', article: 2, value: 3, createdAt: new Date() })).sort(), ['article', 'code', 'feat']);
+  assert.match(newCode(), /^[a-z0-9]{8}$/);
+});

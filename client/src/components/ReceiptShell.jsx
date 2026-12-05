@@ -5,6 +5,7 @@ import { flushSaves } from '../data/cursiveStore.js'
 import { receiptsPdf } from '../lib/receiptImage.js'
 import { storeIntoOverture } from '../lib/overture.js'
 import { copyText, downloadPdf, sharePdfFile, shareMessage } from '../lib/receiptPdf.js'
+import { SHARE_NOTE, shareReceiptLink } from '../lib/share.js'
 import '../pages/Receipt.css'
 import BrandLink from './BrandLink.jsx'
 import ReceiptEnding from './ReceiptEnding.jsx'
@@ -53,7 +54,7 @@ function ReceiptShell({ article, title, path, readPath, backLabel, pdfName, load
           {ready && (
             <>
               <div className="receipt__links">
-                <button type="button" className="receipt__back" onClick={() => makePdf('share')}>Share receipt</button>
+                <button type="button" className="receipt__back" onClick={async () => setShareStatus(SHARE_NOTE[await shareReceiptLink(article.number, article.headline)])}>Share receipt</button>
                 <button type="button" className="receipt__back" onClick={() => makePdf('save')}>Save as PDF</button>
                 <Link className="receipt__back" to={readPath}>{backLabel}</Link>
               </div>

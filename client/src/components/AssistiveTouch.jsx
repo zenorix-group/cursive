@@ -15,6 +15,7 @@ import { usePicksVersion } from '../lib/picks.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 import BleedShelf from './BleedShelf.jsx'
 import FileCard from './FileCard.jsx'
+import CompanionGuide from './CompanionGuide.jsx'
 
 const sizeNow = () => (typeof window !== 'undefined' && window.innerWidth >= 900 ? 62 : 47)
 const HOLD_MS = 650 // how long a press is held to open or fold the Bleed (the CSS fill runs the same time)
@@ -113,6 +114,18 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
   const [fileDate, setFileDate] = useState('')
   const fileTimers = useRef([])
   const bleedTimer = useRef(null) // the strip's single tap, waiting to see whether a second one follows
+  // a one-time hint for the Blot's gestures, outside articles: shown once a little after it first appears, gone after a few seconds
+  // or as soon as she touches it. The guide inside the menu says the rest.
+  const [hint, setHint] = useState(false)
+  useEffect(() => {
+    if (fixed || sign || bleed) return undefined // waits until nothing else is showing, so the one time she gets it, she sees it
+    let seen = false
+    try { seen = localStorage.getItem('cursive:companion:hint:v1') === '1' } catch { /* optional */ }
+    if (seen) return undefined
+    const show = setTimeout(() => { setHint(true); try { localStorage.setItem('cursive:companion:hint:v1', '1') } catch { /* optional */ } }, 1800)
+    const hide = setTimeout(() => setHint(false), 9000)
+    return () => { clearTimeout(show); clearTimeout(hide) }
+  }, [fixed, sign, bleed])
   // a hold on the Blot opens the Bleed, and a hold on the open strip folds it back; the ink fills as she holds
   const [holdFill, setHoldFill] = useState(false)
   const holdTimer = useRef(null)
@@ -363,6 +376,7 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
 
   const onPointerDown = (event) => {
     if (event.button !== undefined && event.button !== 0) return
+    setHint(false)
     const rect = buttonRef.current.getBoundingClientRect()
     drag.current = { id: event.pointerId, dx: event.clientX - rect.left, dy: event.clientY - rect.top, sx: event.clientX, sy: event.clientY, moved: false }
     try { buttonRef.current.setPointerCapture(event.pointerId) } catch { /* pointer already gone */ }
@@ -452,6 +466,7 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
   const choose = (item) => {
     haptic(8)
     if (item.sub) { setRows(item.sub()); setView(item.key); return }
+    if (item.guide) { setRows([]); setView(item.key); return }
     setOpen(false)
     item.onClick()
   }
@@ -529,6 +544,7 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
                         </button>
                         <p className="at__title">{current?.label}</p>
                       </motion.div>
+                      {current?.guide && <motion.div className="at-guide-wrap" variants={itemVariants}><CompanionGuide /></motion.div>}
                       {rows.map((row) => (
                         <motion.button key={row.key} type="button" role="menuitem" className="at__row" data-state={row.state} variants={itemVariants} whileTap={{ scale: 0.97 }} onClick={() => chooseRow(row)}>
                           {row.num && <span className="at__row-num" aria-hidden="true">{row.num}</span>}
@@ -656,6 +672,20 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
         )}
       </AnimatePresence>
       <AnimatePresence>
+        {hint && !open && !sign && !bleed && !shelf && (
+          <motion.p
+            key="gesturehint"
+            className="at__hint"
+            role="status"
+            style={{ [pos.side === 'left' ? 'left' : 'right']: MARGIN, bottom: window.innerHeight - pos.y + 10 }}
+            initial={{ opacity: 0, y: 8, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 4 }}
+            transition={SPRING}
+          >
+            {bleedCount > 0 ? 'Tap for the menu · hold for news' : 'Tap for the menu'}
+          </motion.p>
+        )}
         {tip && sign && (
           <motion.p
             key="signline"

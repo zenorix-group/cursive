@@ -10,7 +10,7 @@ import { loadReadingProgress, saveReadingProgress } from '../data/readingProgres
 import { callLines, getCallOptions, loadCallProgress, saveCallProgress } from '../data/callProgress.js'
 import { haptic } from '../lib/haptics.js'
 import { absorb } from '../lib/overture.js'
-import { usePlaying, useFiling, usePlainNext } from '../lib/companion.js'
+import { usePlaying, useFiling, usePlainNext, fileNow } from '../lib/companion.js'
 import { formatClock, useReadingClock } from '../lib/useReadingClock.js'
 import './Reading.css'
 import BrandLink from '../components/BrandLink.jsx'
@@ -98,7 +98,8 @@ function Reading({ article = article1 }) {
   const clock = formatClock(useReadingClock())
   const location = useLocation()
   const { knob: KnobIcon, end: EndIcon } = GAME_ICONS[article.number] ?? GAME_ICONS[1]
-  const [game, setGame] = useState(() => location.state?.game ?? false)
+  // the onboarding article (1) starts with its game on, so a first reader meets the questions and reaches a receipt; the rest start off
+  const [game, setGame] = useState(() => location.state?.game ?? article.number === 1)
   usePlaying(game)
   const [callProgress, setCallProgress] = useState(loadCallProgress)
   const [activeBlank, setActiveBlank] = useState(null)
@@ -556,7 +557,7 @@ function Reading({ article = article1 }) {
                   exit={{ y: -12, scale: 0.97 }}
                   transition={{ type: 'spring', stiffness: 260, damping: 24 }} ref={questionRef} role="dialog" aria-labelledby={`question-title-${i}`}>
                   <div className="question-panel__header">
-                    <span>Q{(i + 1) / 2} / LABEL</span>
+                    <span>Q{(i + 1) / 2} · Your question</span>
                     <div className="question-panel__tools">
                       <span className="question-panel__marks" aria-hidden="true">— — —</span>
                       <button type="button" aria-label="Close question" onClick={closeQuestion}>×</button>
@@ -621,8 +622,9 @@ function Reading({ article = article1 }) {
             setSaved(true)
             absorb('answers', event.currentTarget)
             clearTimeout(savedTimer.current)
-            savedTimer.current = setTimeout(() => setSaved(false), 1600)
-          }}>{saved ? "Saved ✓" : "Submit Answers"}</button>}
+            // then straight on to the receipt, once the answers have been seen going into the Blot
+            savedTimer.current = setTimeout(() => { if (!fileNow('submit')) setSaved(false) }, 750)
+          }}>{saved ? "Opening your receipt…" : "Submit Answers"}</button>}
           {!game && <button type="button" className="read__next" onClick={() => navigate(plainNext)}>Next article</button>}
         </div>
       </article>

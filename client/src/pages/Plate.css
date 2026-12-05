@@ -257,7 +257,7 @@
 }
 .sheet__flag { transition: fill .35s ease, stroke .35s ease, opacity .35s ease; }
 
-/* "Point on any of the flag" flickers so the reader knows it is something to do */
+/* "Tap either flag to choose your story" flickers so the reader knows it is something to do */
 @media (prefers-reduced-motion: no-preference) {
   .sheet__prompt { animation: prompt-flicker 1.8s ease-in-out infinite; }
 }

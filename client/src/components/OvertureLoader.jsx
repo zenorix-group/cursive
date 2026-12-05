@@ -1,19 +1,31 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { GLYPH_LEVELS } from './glyphLevels.js'
 
-// The overture mark as a loader: its five levels rise and settle one after another while the receipt is being made,
-// with a short line underneath that moves on every few seconds so a long wait still feels like progress.
-function OvertureLoader({ messages, interval = 3600 }) {
+// The overture mark as a loader, set like a printer's proof: every step of the job is listed, each is ticked off in turn, and a
+// hairline rule fills underneath like a press run. The rule keeps creeping toward the end (it never stops) and the last step
+// stays open until the receipt arrives, so a long wait never looks frozen. Plain editorial wording, no "thinking" talk.
+const PROOF = 'Proofing the page.'
+const EXPECTED_MS = 16000 // about how long a receipt takes; the rule is paced to it and slows as it nears the end
+
+function OvertureLoader({ messages, expected = EXPECTED_MS }) {
+  const steps = [...messages, PROOF]
   const [index, setIndex] = useState(0)
+  const [elapsed, setElapsed] = useState(0)
   useEffect(() => {
-    if (messages.length < 2) return undefined
-    const id = setInterval(() => setIndex((i) => Math.min(i + 1, messages.length - 1)), interval)
+    const started = Date.now()
+    const id = setInterval(() => {
+      const ms = Date.now() - started
+      setElapsed(ms)
+      setIndex(Math.min(steps.length - 1, Math.floor(ms / (expected / steps.length))))
+    }, 250)
     return () => clearInterval(id)
-  }, [messages, interval])
+  }, [expected, steps.length])
+  // eases toward 94% over the expected time, then keeps inching on: progress without promising a finish time
+  const fill = Math.min(0.97, 0.94 * (1 - Math.exp(-2.6 * (elapsed / expected))) + Math.max(0, elapsed - expected) / 400000)
 
   return (
-    <div className="ov-loader" role="status" aria-live="polite" aria-label={messages[index]}>
+    <div className="ov-loader" role="status" aria-live="polite" aria-label={steps[index]}>
       <svg className="ov-loader__glyph" viewBox="0 0 47 47" aria-hidden="true">
         <defs>
           <filter id="ov-wobble" x="8.9" y="8.9" width="28.6" height="29.3" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
@@ -25,19 +37,15 @@ function OvertureLoader({ messages, interval = 3600 }) {
           {GLYPH_LEVELS.map((d, i) => <path key={i} d={d} fill="currentColor" style={{ '--i': i }} />)}
         </g>
       </svg>
-      <div className="ov-loader__text">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.p
-            key={index}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {messages[index]}
-          </motion.p>
-        </AnimatePresence>
-      </div>
+      <ol className="ov-proof" aria-hidden="true">
+        {steps.map((line, i) => (
+          <li key={line} className={i < index ? 'is-done' : i === index ? 'is-now' : 'is-next'}>
+            <span className="ov-proof__mark">{i < index ? '✓' : String(i + 1).padStart(2, '0')}</span>
+            <span className="ov-proof__line">{line}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="ov-proof__rule" aria-hidden="true"><motion.span initial={false} animate={{ scaleX: fill }} transition={{ duration: 0.25, ease: 'linear' }} /></div>
     </div>
   )
 }

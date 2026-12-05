@@ -13,6 +13,7 @@ import './Reading.css'
 import './ReArrange.css'
 import BrandLink from '../components/BrandLink.jsx'
 import { useFiling, usePlainNext } from '../lib/companion.js'
+import ReceiptButton from '../components/ReceiptButton.jsx'
 
 const iconProps = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
 // the game switch for article 5: the pilcrow marker, and the book the moments come from
@@ -346,6 +347,7 @@ function ReArrange({ article = article5 }) {
         {drag?.mode === 'pointer' && createPortal(<div className="rearr__ghost" style={{ left: drag.x, top: drag.y }} aria-hidden="true">¶ {drag.title}</div>, document.body)}
 
         <div className="read__actions">
+          {game && <ReceiptButton />}
           {!game && <motion.button type="button" className="read__next" onClick={() => navigate(plainNext)} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}>Next article</motion.button>}
         </div>
       </article>
