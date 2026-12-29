@@ -22,7 +22,7 @@ const BookIcon = () => (<svg {...iconProps}><path d="M12 6.5C10 5 7 4.8 4 5.2v12
 
 const PICKUP_MS = 200
 const MOVE_SLOP = 10
-const GLIDE_MS = 550
+const SWAP_SECONDS = 0.18
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const nowMs = (since) => Math.round(performance.now() - since)
 
@@ -37,6 +37,7 @@ function ReArrange({ article = article5 }) {
   const [state, setState] = useState(loadMoves)
   const [drag, setDrag] = useState(null) // { title, from, over, x, y, mode: 'pointer' | 'key' }
   const [folded, setFolded] = useState(false)
+  const [swapped, setSwapped] = useState([]) // only the two changed titles get brief visual feedback
   const [announce, setAnnounce] = useState('')
   const stateRef = useRef(state)
   const dragRef = useRef(null)
@@ -76,8 +77,8 @@ function ReArrange({ article = article5 }) {
     update({ opened: { ...stateRef.current.opened, [id]: true } })
   }
 
-  const scrollTo = (id) => requestAnimationFrame(() => {
-    document.getElementById(`moment-${id}`)?.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' })
+  const scrollTo = (id, instant = false) => requestAnimationFrame(() => {
+    document.getElementById(`moment-${id}`)?.scrollIntoView({ block: 'start', behavior: instant || reducedMotion() ? 'instant' : 'smooth' })
   })
 
   const endDrag = () => {
@@ -99,8 +100,11 @@ function ReArrange({ article = article5 }) {
       setAnnounce(`${next[over]} is now at moment ${indexOf(over) + 1}, and ${next[from]} is now at moment ${indexOf(from) + 1}.`)
       focusTitle.current = over
       endDrag()
-      // the swapped titles glide to their places in the fold, then the article opens at the paragraph she dropped on
-      setTimeout(() => { setFolded(false); scrollTo(over) }, reducedMotion() ? 0 : GLIDE_MS)
+      // Return once to the destination. Only the two swapped titles fade in;
+      // no shared-layout flight, timed fold delay or additional scroll animation.
+      setSwapped([from, over])
+      setFolded(false)
+      scrollTo(over, true)
     } else {
       endDrag()
       setFolded(false)
@@ -129,6 +133,7 @@ function ReArrange({ article = article5 }) {
   // pick a title up to drag it: the article folds under her pointer, so a page element that stays takes over the pointer
   const pickUp = (id, x, y, pointerId) => {
     press.current = null
+    setSwapped([])
     const title = stateRef.current.placement[id]
     const picked = { title, from: id, over: null, x, y, mode: 'pointer' }
     dragRef.current = picked
@@ -155,6 +160,7 @@ function ReArrange({ article = article5 }) {
     clearTimeout(p.timer)
     press.current = null
     if (stateRef.current.filed || dragRef.current) return
+    setSwapped([])
     const title = stateRef.current.placement[id]
     const picked = { title, from: id, over: null, x: 0, y: 0, mode: 'tap' }
     dragRef.current = picked
@@ -203,6 +209,7 @@ function ReArrange({ article = article5 }) {
   // keyboard: Space or Enter picks a ¶ title up, the arrow keys move it between the three middle moments,
   // Space or Enter drops it and swaps, Escape puts it back. The article stays open.
   const keyPick = (id) => {
+    setSwapped([])
     const others = MOVABLE.filter((m) => m !== id)
     const picked = { title: stateRef.current.placement[id], from: id, over: others[0], x: 0, y: 0, mode: 'key' }
     dragRef.current = picked
@@ -236,7 +243,7 @@ function ReArrange({ article = article5 }) {
     const id = focusTitle.current
     focusTitle.current = null
     requestAnimationFrame(() => document.getElementById(`title-${id}`)?.focus({ preventScroll: true }))
-  }, [folded, state.placement])
+  }, [folded, state.placement, state.opened])
 
   const file = useCallback((from = 'overture') => {
     if (!stateRef.current.filed) {
@@ -252,15 +259,17 @@ function ReArrange({ article = article5 }) {
 
   // a plain function, not a component: it must not remount on every render, or a held press would be lost
   const renderMarker = (m, n) => (
-    <div className="rearr__marker-row" key={`marker-${m.id}`}>
-      <motion.button type="button" className={`rearr__marker${m.movable ? ' is-movable' : ''}`} aria-label={markerLabel(m, n)} onClick={() => openMarker(m.id)} whileHover={{ scale: 1.14 }} whileTap={{ scale: 0.88 }} transition={{ type: 'spring', stiffness: 420, damping: 20 }}>
-        <span aria-hidden="true">{m.movable ? '¶' : ''}</span>
-      </motion.button>
-      {shown(m) && (m.movable ? (
+    <div className={`rearr__marker-row${shown(m) ? ' is-revealed' : ''}`} key={`marker-${m.id}`}>
+      {!shown(m) ? (
+        <motion.button type="button" className={`rearr__marker${m.movable ? ' is-movable' : ''}`} aria-label={markerLabel(m, n)} onClick={(event) => { if (event.detail === 0) focusTitle.current = m.id; openMarker(m.id) }} whileTap={{ scale: 0.96 }}>
+          <span aria-hidden="true">{m.movable ? '¶' : ''}</span>
+        </motion.button>
+      ) : m.movable ? (
         <motion.button
-          layoutId={`title-${titleOf(m)}`}
-          initial={{ opacity: 0, x: -12 }}
-          animate={{ opacity: 1, x: 0 }}
+          key={titleOf(m)}
+          initial={swapped.includes(m.id) && !reducedMotion() ? { opacity: 0.55 } : false}
+          animate={{ opacity: 1 }}
+          transition={{ duration: SWAP_SECONDS, ease: 'easeOut' }}
           whileTap={drag ? undefined : { scale: 0.96 }}
           type="button"
           id={`title-${m.id}`}
@@ -274,7 +283,7 @@ function ReArrange({ article = article5 }) {
           onContextMenu={(event) => event.preventDefault()}
           onKeyDown={(event) => { if ((event.key === ' ' || event.key === 'Enter') && !dragRef.current) { event.preventDefault(); keyPick(m.id) } }}
         >{state.filed ? '' : '¶ '}{titleOf(m)}</motion.button>
-      ) : <motion.span className="rearr__title" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 24 }}>{titleOf(m)}</motion.span>)}
+      ) : <span id={`title-${m.id}`} tabIndex={-1} className="rearr__title">{titleOf(m)}</span>}
     </div>
   )
 
@@ -311,7 +320,7 @@ function ReArrange({ article = article5 }) {
           </div>
         )}
         {game && folded ? (
-          <motion.ol className="rearr__fold" ref={foldRef} aria-label="The six moments, folded" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
+          <motion.ol className="rearr__fold" ref={foldRef} aria-label="The six moments, folded" initial={reducedMotion() ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: SWAP_SECONDS, ease: 'easeOut' }}>
             {moments.map((m, i) => {
               const target = drag && m.movable && m.id !== drag.from
               const held = drag?.from === m.id
@@ -326,8 +335,7 @@ function ReArrange({ article = article5 }) {
                   onClick={target && drag?.mode === 'tap' ? () => drop(m.id) : undefined}
                   onKeyDown={target && drag?.mode === 'tap' ? (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); drop(m.id) } } : undefined}
                 >
-                  <span className={`rearr__marker rearr__marker--static${m.movable ? ' is-movable' : ''}`} aria-hidden="true">{m.movable ? '¶' : ''}</span>
-                  {visible && !held && <motion.span layoutId={`title-${titleOf(m)}`} className={`rearr__title${m.movable ? ' is-movable' : ''}`}>{m.movable ? '¶ ' : ''}{titleOf(m)}</motion.span>}
+                  {(!visible || held) ? <span className={`rearr__marker rearr__marker--static${m.movable ? ' is-movable' : ''}`} aria-hidden="true">{m.movable ? '¶' : ''}</span> : <span className={`rearr__title${m.movable ? ' is-movable' : ''}`}>{m.movable ? '¶ ' : ''}{titleOf(m)}</span>}
                   <span className="rearr__first">{firstSentence(m.text)}</span>
                   <span className="visually-hidden">Moment {i + 1}</span>
                 </li>

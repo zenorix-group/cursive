@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, MotionConfig, motion, useAnimationControls } from 'framer-motion'
@@ -15,7 +15,7 @@ import { usePicksVersion } from '../lib/picks.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 import BleedShelf from './BleedShelf.jsx'
 import FileCard from './FileCard.jsx'
-import CompanionGuide from './CompanionGuide.jsx'
+import CompanionGuide, { KeyboardGuide } from './CompanionGuide.jsx'
 
 const sizeNow = () => (typeof window !== 'undefined' && window.innerWidth >= 900 ? 62 : 47)
 const HOLD_MS = 650 // how long a press is held to open or fold the Bleed (the CSS fill runs the same time)
@@ -93,7 +93,7 @@ function Glyph({ progress, pulse = 0, land = 0, hideFirst = false }) {
 // a floating, draggable button (like iOS AssistiveTouch) that opens a small menu of the main destinations
 // fixed: in an article the Blot is pinned in the bottom right corner and cannot be dragged; playing: the reader has the game on,
 // so the square holds a drop
-function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = false }) {
+function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = false, readingRoom = false }) {
   const { playing, swelled, sign, bleed, bleedItems, shelf, bleedCount } = useCompanion()
   // the strip turns through its items every few seconds; hovering or focusing it holds the current one
   const [slide, setSlide] = useState(0)
@@ -118,18 +118,19 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
   // or as soon as she touches it. The guide inside the menu says the rest.
   const [hint, setHint] = useState(false)
   useEffect(() => {
-    if (fixed || sign || bleed) return undefined // waits until nothing else is showing, so the one time she gets it, she sees it
+    if (readingRoom || fixed || sign || bleed) return undefined // waits until nothing else is showing, so the one time she gets it, she sees it
     let seen = false
     try { seen = localStorage.getItem('cursive:companion:hint:v1') === '1' } catch { /* optional */ }
     if (seen) return undefined
     const show = setTimeout(() => { setHint(true); try { localStorage.setItem('cursive:companion:hint:v1', '1') } catch { /* optional */ } }, 1800)
     const hide = setTimeout(() => setHint(false), 9000)
     return () => { clearTimeout(show); clearTimeout(hide) }
-  }, [fixed, sign, bleed])
+  }, [readingRoom, fixed, sign, bleed])
   // a hold on the Blot opens the Bleed, and a hold on the open strip folds it back; the ink fills as she holds
   const [holdFill, setHoldFill] = useState(false)
   const holdTimer = useRef(null)
   const held = useRef(false) // the hold completed, so the release that follows is not also a tap
+  const bleedTouch = useRef(false) // suppress the browser's compatibility click for this touch only
   const [unfolding, setUnfolding] = useState(false) // the strip folding back to the Blot: it needs the width transition the strip class normally carries
   const unfoldTimer = useRef(null)
   const [pulse, setPulse] = useState(0)
@@ -140,6 +141,8 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
   const buttonRef = useRef(null)
   const drag = useRef(null)
   const [open, setOpen] = useState(false)
+  const [keyboardMenu, setKeyboardMenu] = useState(false)
+  const [instructionsOpen, setInstructionsOpen] = useState(null)
   const [snapping, setSnapping] = useState(false)
   const [pos, setPos] = useState({ side: 'right', y: 0 })
   const [size, setSize] = useState(sizeNow)
@@ -153,6 +156,8 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
   const overture = fixed && swelled && !sign
   const still = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const dim = size
+  const showGestureMarker = readingRoom && !fixed && !open && !sign && !bleed && !shelf && !unfolding && !backPage
+  const gestureLabel = bleedCount > 0 ? 'Tap for menu · Hold for news' : 'Tap for menu'
   // the wave the drop lands on is the lowest one she has lit, so where it lands shows how far she has read
   const landLevel = progress === null ? 0 : Math.max(0, Math.min(4, Math.ceil(progress * 5 - 0.001) - 1))
   const scale = dim / 47
@@ -235,7 +240,7 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
     return () => { live = false; dropControls.stop(); splashControls.stop() }
   }, [playing, fixed, dripping]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { if (!open) { setView(null); setStats(false) } }, [open])
+  useEffect(() => { if (!open) { setView(null); setStats(false); setKeyboardMenu(false); setInstructionsOpen(null) } }, [open])
 
   // the first time a sign appears it explains itself in a short line, which a screen reader announces once
   const signKey = sign ? `${sign.kind}:${sign.id}` : null
@@ -296,10 +301,17 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
 
   useEffect(() => {
     if (!open) return undefined
-    const onKey = (event) => { if (event.key === 'Escape') setOpen(false) }
+    const onKey = (event) => {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      if (keyboardMenu) {
+        setKeyboardMenu(false)
+        buttonRef.current?.focus({ preventScroll: true })
+      }
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open])
+  }, [open, keyboardMenu])
 
   const place = useCallback((x, y) => {
     if (buttonRef.current) buttonRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`
@@ -308,6 +320,47 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
   useLayoutEffect(() => { place(xFor(pos.side), pos.y - lift) }, [pos, place, size, dim, bleed, lift])
 
   useEffect(() => () => { clearTimeout(bleedTimer.current); clearTimeout(holdTimer.current); clearTimeout(unfoldTimer.current); fileTimers.current.forEach(clearTimeout) }, [])
+
+  // A reading-room scroll folds the news strip into the same Companion button.
+  // Scrolling does not read a news item or open the menu; that needs its own tap.
+  useEffect(() => {
+    if (!bleed || fixed || shelf || open) return undefined
+    const startY = window.scrollY
+    const onScroll = () => {
+      if (Math.abs(window.scrollY - startY) < 12 || drag.current) return
+      const current = getCompanion()
+      if (!current.bleed || current.shelf) return
+      clearTimeout(bleedTimer.current)
+      bleedTimer.current = null
+      lastTap.current = 0
+      // Apply the fold class before changing the strip geometry, just as for a hold.
+      flushSync(() => setUnfolding(true))
+      clearTimeout(unfoldTimer.current)
+      unfoldTimer.current = setTimeout(() => setUnfolding(false), 700)
+      setCompanion({ bleed: null, bleedItems: [] })
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [bleed, fixed, shelf, open])
+
+  // The strip can shrink away from a finger before its release. Pointer handlers
+  // already own that gesture; consume its subsequent native click even if it is
+  // retargeted to a card behind the strip. A fresh press always clears the guard.
+  useEffect(() => {
+    const reset = () => { bleedTouch.current = false }
+    const consume = (event) => {
+      if (!bleedTouch.current || event.detail === 0) return
+      bleedTouch.current = false
+      event.preventDefault()
+      event.stopImmediatePropagation()
+    }
+    window.addEventListener('pointerdown', reset, true)
+    window.addEventListener('click', consume, true)
+    return () => {
+      window.removeEventListener('pointerdown', reset, true)
+      window.removeEventListener('click', consume, true)
+    }
+  }, [])
 
   // File now: the page starts filing at once; the card shows Saving, then a dated FILED stamp, then folds into the Blot
   const startFiling = () => {
@@ -374,18 +427,69 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
     if (did === 'ripple') setRipple((n) => n + 1)
   }
 
+  // These shortcuts belong to the focused Companion only, never the article's inputs.
+  // Space opens the menu independently of the contextual tap (which may file answers).
+  const onCompanionKeyDown = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return
+    if (!['ArrowLeft', 'ArrowRight', ' ', 'Enter'].includes(event.key)) return
+    event.preventDefault()
+    if (event.repeat || filePhase || shelf || backPage || merging) return
+    setHint(false)
+    lastTarget.current = null
+    const foldBleed = () => {
+      clearTimeout(bleedTimer.current)
+      bleedTimer.current = null
+      setUnfolding(true)
+      clearTimeout(unfoldTimer.current)
+      unfoldTimer.current = setTimeout(() => setUnfolding(false), 700)
+      toggleBleed(Boolean(user))
+    }
+    if (event.key === 'ArrowLeft') {
+      if (!fixed && !sign && !bleed && bleedCount > 0) {
+        setOpen(false)
+        setView(null)
+        toggleBleed(Boolean(user))
+      }
+      return
+    }
+    if (event.key === 'ArrowRight') {
+      if (bleed) foldBleed()
+      return
+    }
+    if (event.key === ' ') {
+      if (bleed) foldBleed()
+      setView(null)
+      setStats(false)
+      setKeyboardMenu(!open)
+      setOpen(!open)
+      return
+    }
+    // Enter retains the accessible primary action: file when available, otherwise
+    // activate the current sign/game/news. It never opens the Overture menu.
+    if (open) {
+      setKeyboardMenu(false)
+      setOpen(false)
+    } else if (rule === 'overture') {
+      startFiling()
+    } else if (fixed || sign || bleed) {
+      tap()
+    }
+  }
+
   const onPointerDown = (event) => {
-    if (event.button !== undefined && event.button !== 0) return
+    if (event.button !== undefined && event.button !== 0 || event.isPrimary === false) return
     setHint(false)
     const rect = buttonRef.current.getBoundingClientRect()
-    drag.current = { id: event.pointerId, dx: event.clientX - rect.left, dy: event.clientY - rect.top, sx: event.clientX, sy: event.clientY, moved: false }
+    const canHoldBleed = !fixed && !sign && !open && !merging && !shelf && (bleed || bleedCount > 0)
+    drag.current = { id: event.pointerId, dx: event.clientX - rect.left, dy: event.clientY - rect.top, sx: event.clientX, sy: event.clientY, moved: false, startedBleed: Boolean(bleed), target: event.target }
+    if (canHoldBleed && event.pointerType === 'touch') bleedTouch.current = true
     try { buttonRef.current.setPointerCapture(event.pointerId) } catch { /* pointer already gone */ }
     buttonRef.current.dataset.dragging = '1'
     setSnapping(false)
     // outside an article, with news to show (or the strip already up), a press that is held opens or folds the Bleed
     held.current = false
     clearTimeout(holdTimer.current)
-    if (!fixed && !sign && !open && !merging && !shelf && (bleed || bleedCount > 0)) {
+    if (canHoldBleed) {
       setHoldFill(true)
       holdTimer.current = setTimeout(() => {
         holdTimer.current = null
@@ -411,8 +515,13 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
 
   const onPointerMove = (event) => {
     const d = drag.current
-    if (holdTimer.current && d && Math.hypot(event.clientX - d.sx, event.clientY - d.sy) > 8) cancelHold()
-    if (!d || d.id !== event.pointerId || bleed) return
+    if (!d || d.id !== event.pointerId || held.current) return
+    const distance = Math.hypot(event.clientX - d.sx, event.clientY - d.sy)
+    if (holdTimer.current && distance > 8) cancelHold()
+    if (d.startedBleed || bleed) {
+      if (distance > 8) d.moved = true // a swipe on the strip is not a news tap
+      return
+    }
     if (fixed) {
       // upward only: the square follows her thumb up the page (this stands in for the Run until the apps are built)
       const up = Math.min(event.clientY - d.sy, 0)
@@ -430,14 +539,15 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
   }
 
   const onPointerUp = (event) => {
-    lastTarget.current = event.target
     const d = drag.current
     if (!d || d.id !== event.pointerId) return
+    lastTarget.current = d.startedBleed ? d.target : event.target
     drag.current = null
     delete buttonRef.current.dataset.dragging
     cancelHold()
     // the hold already did its work: this release is not a tap
     if (held.current) { held.current = false; return }
+    if (d.startedBleed && d.moved) return
     if (fixed) {
       if (d.moved) {
         // past a quarter of the screen it opens; short of that it falls back
@@ -463,8 +573,27 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
     try { localStorage.setItem(KEY, JSON.stringify(next)) } catch { /* optional */ }
   }
 
+  const onPointerCancel = (event) => {
+    const d = drag.current
+    if (!d || d.id !== event.pointerId) return
+    // Cancellation (including a mobile context menu) must never activate a tap.
+    drag.current = null
+    held.current = false
+    cancelHold()
+    if (buttonRef.current) delete buttonRef.current.dataset.dragging
+    if (d.startedBleed) { clearTimeout(bleedTimer.current); bleedTimer.current = null }
+    if (d.moved && !d.startedBleed) {
+      setSnapping(true)
+      place(xFor(pos.side), pos.y - lift)
+    }
+  }
+
   const choose = (item) => {
     haptic(8)
+    if (item.instructions) {
+      setInstructionsOpen((previous) => previous === item.instructions.number ? null : item.instructions.number)
+      return
+    }
     if (item.sub) { setRows(item.sub()); setView(item.key); return }
     if (item.guide) { setRows([]); setView(item.key); return }
     setOpen(false)
@@ -505,6 +634,12 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
     el.style.cssText = keep
     setFullH(Math.min(natural, panelStyle.maxHeight))
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (open && keyboardMenu) {
+      panelRef.current?.querySelector('button')?.focus({ preventScroll: true })
+    }
+  }, [open, keyboardMenu])
 
   return createPortal(
     <div className="at" data-side={pos.side} data-tone={tone}>
@@ -562,9 +697,10 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
                           Issue · {count} of 6
                         </motion.p>
                       )}
+                      {keyboardMenu && <motion.div className="at-guide-wrap" variants={itemVariants}><KeyboardGuide /></motion.div>}
                       {items.map((item) => (
+                        <Fragment key={item.key}>
                         <motion.button
-                          key={item.key}
                           type="button"
                           role="menuitem"
                           className={`at__item${item.wide ? ' at__item--wide' : ''}`}
@@ -572,13 +708,24 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
                           whileTap={{ scale: 0.95 }}
                           aria-current={item.current ? 'page' : undefined}
                           aria-haspopup={item.sub ? 'menu' : undefined}
+                          aria-expanded={item.instructions ? instructionsOpen === item.instructions.number : undefined}
+                          aria-controls={item.instructions && instructionsOpen === item.instructions.number ? 'companion-game-instructions' : undefined}
                           onClick={() => choose(item)}
                         >
                           {item.icon}
                           <span>{item.label}</span>
                           {item.note && <em className="at__note">{item.note()}</em>}
-                          {item.sub && <svg className="at__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+                          {(item.sub || item.instructions) && <svg className="at__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d={item.instructions ? (instructionsOpen === item.instructions.number ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7') : 'M9 5l7 7-7 7'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>}
                         </motion.button>
+                        {item.instructions && instructionsOpen === item.instructions.number && (
+                          <section id="companion-game-instructions" className="at__instructions" aria-labelledby="companion-game-instructions-title">
+                            <h2 id="companion-game-instructions-title">{item.instructions.mechanic}</h2>
+                            <h3>{item.instructions.gameInfo.title}</h3>
+                            {item.instructions.gameInfo.body.map((line) => <p key={line}>{line}</p>)}
+                            {item.instructions.rule && <p><strong>Rules</strong> {item.instructions.rule}</p>}
+                          </section>
+                        )}
+                        </Fragment>
                       ))}
                     </>
                   )}
@@ -602,8 +749,11 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); tap() } }}
+        onPointerCancel={onPointerCancel}
+        onContextMenu={(event) => { if (bleedTouch.current) event.preventDefault() }}
+        aria-keyshortcuts="ArrowLeft ArrowRight Space Enter"
+        aria-description={`${showGestureMarker ? `${gestureLabel}. ` : ''}Keyboard: Left arrow opens Bleed when available, right arrow returns to Companion, Space opens Overture, Enter activates the current action or files answers when available.`}
+        onKeyDown={onCompanionKeyDown}
       >
         <Glyph progress={progress} pulse={pulse} land={landLevel} hideFirst={playing && fixed} />
         {filePhase === 'stamped' && <span className="at__stamp" aria-hidden="true">FILED</span>}
@@ -662,6 +812,13 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
           </AnimatePresence>
         </MotionConfig>
       </button>
+      {showGestureMarker && (
+        <span
+          className="at__gesture-marker"
+          style={{ [pos.side === 'left' ? 'left' : 'right']: MARGIN + dim + 8, top: pos.y + dim / 2 }}
+          aria-hidden="true"
+        >{gestureLabel}</span>
+      )}
       <BleedShelf open={shelf} items={shelfItems} bottom={window.innerHeight - (pos.y - lift + tall)} onClose={() => setCompanion({ shelf: false })} />
       <AnimatePresence>
         <BackPage key="backpage" open={backPage} onClose={() => setBackPage(false)} onPick={(lens) => { setBackPage(false); navigate(`/receipt/vault?lens=${lens.id}`) }} />
@@ -672,7 +829,7 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
         )}
       </AnimatePresence>
       <AnimatePresence>
-        {hint && !open && !sign && !bleed && !shelf && (
+        {!readingRoom && hint && !open && !sign && !bleed && !shelf && (
           <motion.p
             key="gesturehint"
             className="at__hint"

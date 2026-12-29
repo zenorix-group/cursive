@@ -32,7 +32,7 @@ function SectionHeading({ number, title, note }) {
 }
 
 function Receipt({ example = false }) {
-  // finishing an article sends a guest to sign in (their reading moves into the account); a signed-in reader goes on to the reading room
+  // Article One continues to Article Two; the existing receipt storage still runs before leaving.
   const { user } = useAuth()
   const storeThenGo = () => {
     if (user && !example) mailCombined()
@@ -108,7 +108,7 @@ function Receipt({ example = false }) {
               <Link className="receipt__back" to="/read">Back to your questions</Link>
             </div>
             {shareStatus && <p className="receipt__share-status" role="status">{shareStatus}</p>}
-            <ReceiptEnding articleId={1} store={storeThenGo} />
+            <ReceiptEnding articleId={1} store={storeThenGo} nextArticlePath={example ? undefined : "/article/2"} />
           </>}
         </div>
         {!receipt && (

@@ -191,13 +191,12 @@ function ReadingRoom() {
   const clear = () => { set({ cat: 'all', status: 'all', q: '' }); if (searchRef.current) searchRef.current.value = '' }
   const [tab, setTab] = useState('reading')
   const goTab = (name) => {
-    if (name === 'you') { navigate('/login'); return }
+    if (name === 'you') { navigate(user ? '/profile' : '/login'); return }
     setTab(name)
     if (name === 'reading') { set({ status: 'all', cat: 'all' }); window.scrollTo({ top: 0, behavior: 'smooth' }) }
     if (name === 'archive') { set({ status: 'done' }); listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
     if (name === 'search') { searchRef.current?.scrollIntoView({ block: 'center' }); searchRef.current?.focus() }
   }
-  const { logout } = useAuth()
 
   const svg = (children) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">{children}</svg>
   const goTabRef = useRef(goTab)
@@ -206,14 +205,14 @@ function ReadingRoom() {
     { key: 'reading', label: 'Reading', current: tab === 'reading', onClick: () => goTabRef.current('reading'), icon: svg(<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5v-12zM13 4h5.5c.8 0 1.5.7 1.5 1.5v12c0 .8-.7 1.5-1.5 1.5H13V4z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />) },
     { key: 'archive', label: 'Archive', current: tab === 'archive', onClick: () => goTabRef.current('archive'), icon: svg(<><rect x="3.5" y="4.5" width="17" height="4" stroke="currentColor" strokeWidth="1.5" /><path d="M5 8.5V19h14V8.5M10 12.5h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></>) },
     { key: 'search', label: 'Search', current: tab === 'search', onClick: () => goTabRef.current('search'), icon: svg(<><circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.5" /><path d="M16 16l4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></>) },
-    { key: 'account', label: user ? 'Sign out' : 'Sign in', onClick: user ? async () => { await logout(); navigate('/login') } : () => goTabRef.current('you'), icon: svg(<><circle cx="12" cy="8.5" r="3.5" stroke="currentColor" strokeWidth="1.5" /><path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></>) },
+    { key: 'account', label: user ? 'Profile' : 'Sign in', onClick: () => goTabRef.current('you'), icon: svg(<><circle cx="12" cy="8.5" r="3.5" stroke="currentColor" strokeWidth="1.5" /><path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></>) },
   ]
   useMenuOverride(() => ({ title: 'Reading room', items: [...navItems, makeReceiptsItem(navigate)] }), [tab, user])
 
   return (
     <div className="cs in-room">
       <div className="screen">
-        <SiteMasthead showSignOut={!!user} />
+        <SiteMasthead showAccount />
 
         <div className="view" id="view-room" ref={roomRef}>
           <nav className="r-nav" aria-label="Library filters">

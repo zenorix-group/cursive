@@ -5,7 +5,7 @@ import { useAuth } from '../auth/AuthContext.jsx'
 import * as I from './menuIcons.jsx'
 import { useReadProgress } from '../lib/readProgress.js'
 import { receiptStatus } from '../lib/overture.js'
-import { article3, article4, article5, article6, article7 } from '../data/articles.js'
+import { article1, article2, article3, article4, article5, article6, article7 } from '../data/articles.js'
 import { useWaitingSign } from '../lib/signs.js'
 import { useBleed } from '../lib/bleed.js'
 import { setCompanion } from '../lib/companion.js'
@@ -16,6 +16,7 @@ const STATE_LABEL = { stored: 'Stored', ready: 'Ready', empty: 'Not yet' }
 // the row says only what the badge does not: the number leads, the badge carries the state, and "ready" adds a short note
 const STATE_NOTE = { stored: '', ready: '', empty: '' }
 const NUMBERS = [1, 2, 3, 4, 5, 6, 7]
+const ARTICLES = [article1, article2, article3, article4, article5, article6, article7]
 const ARTICLE_NAME = { 1: 'The Questions You Left Open', 2: 'The Lines You Carried', ...Object.fromEntries([article3, article4, article5, article6, article7].map((a) => [a.number, a.title.join(' ')])) }
 
 // the overture keeps the reader's receipts; this tile opens the list from any page
@@ -46,7 +47,7 @@ const receiptPath = (n) => (n === 1 ? '/receipt' : `/receipt/${n}`)
 function RouteMenu() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
   const { override } = useMenu()
   // inside an article the button doubles as a reading-progress ring
   const inArticle = /^\/read(\/[2-7])?$/.test(pathname)
@@ -59,7 +60,7 @@ function RouteMenu() {
   const item = (key, label, icon, onClick) => ({ key, label, icon, onClick })
   const room = item('room', 'Reading room', <I.Book />, go('/reading-room'))
   const account = user
-    ? item('account', 'Sign out', <I.User />, async () => { await logout(); navigate('/login') })
+    ? item('account', 'Profile', <I.User />, go('/profile'))
     : item('account', 'Sign in', <I.User />, go('/login'))
 
   let page = null
@@ -74,7 +75,7 @@ function RouteMenu() {
   if (pathname === '/') page = null
   else if (!user) page = inArticle ? { title: `Reading · ${pad(n)}`, items: [account], bare: true } : pathname === '/reading-room' && override ? override : null
   else if (override) page = override
-  else if (pathname === '/reading-room' || pathname === '/enter' || pathname === '/login') page = null
+  else if (pathname === '/reading-room' || pathname === '/enter' || pathname === '/login' || pathname === '/profile') page = null
   else if (/^\/article\/\d+$/.test(pathname)) {
     page = {
       title: `Article ${pad(n)}`,
@@ -102,7 +103,7 @@ function RouteMenu() {
         room,
         item('article', 'Back to article', <I.Back />, go(readPath(n))),
         item('top', 'Back to top', <I.Up />, top),
-        item('next', 'Next article', <I.Next />, go(user ? '/reading-room' : '/login#create')),
+        item('next', 'Next article', <I.Next />, go(pathname === '/receipt' ? '/article/2' : user ? '/reading-room' : '/login#create')),
       ],
     }
   }
@@ -114,8 +115,12 @@ function RouteMenu() {
   // how the Blot works: a guide with a short looping demo per gesture, in every menu
   const guide = { key: 'guide', label: 'How it works', wide: true, icon: <I.Guide />, guide: true }
   const base = page.bare ? page.items : page.newsOnly ? [...page.items, news] : [...page.items.filter((entry) => entry.key !== 'receipts'), news, receipts]
-  const withReceipts = [...base, guide]
-  return <AssistiveTouch items={withReceipts} title={page.title} tone="light" progress={progress} fixed={inArticle} />
+  // Each reading route uses the same source as its existing Game info card.
+  const article = inArticle || pathname === '/read/2/call' ? ARTICLES[n - 1] : null
+  const instructions = article?.gameInfo ? [{ key: 'game-instructions', label: 'Game instructions', wide: true, icon: <I.Guide />, instructions: article }] : []
+  const accountEntry = user && !base.some((entry) => entry.key === 'account') ? [account] : []
+  const withReceipts = [...instructions, ...base, ...accountEntry, guide]
+  return <AssistiveTouch items={withReceipts} title={page.title} tone="light" progress={progress} fixed={inArticle} readingRoom={pathname === '/reading-room'} />
 }
 
 export default RouteMenu

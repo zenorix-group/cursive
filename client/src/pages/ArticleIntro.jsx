@@ -1,4 +1,8 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext.jsx'
+import { onboardingDone, signInInviteSeen } from '../lib/onboarding.js'
+import ArticleSignInPrompt from '../components/ArticleSignInPrompt.jsx'
 import { motion } from 'framer-motion'
 import plateImg from '../assets/landing/plate-1.png'
 import equities from '../assets/site/equities.jpg'
@@ -22,6 +26,9 @@ const rise = (delay = 0, y = 24) => ({
 })
 
 function ArticleIntro({ article = article1 }) {
+  const { user } = useAuth()
+  const location = useLocation()
+  const [inviteOpen, setInviteOpen] = useState(() => article.number === 2 && !user && (onboardingDone() || location.state?.afterArticleOne === true) && !signInInviteSeen())
   const { w, h } = article.plate.size
   const lit = article.plate.flags.find((f) => f.id === article.litFlag)
   const litPoints = article.litPoints ?? lit.points
@@ -120,6 +127,7 @@ function ArticleIntro({ article = article1 }) {
         </Link></motion.div>}
         </div>
       </div>
+      {inviteOpen && !user && <ArticleSignInPrompt onDismiss={() => setInviteOpen(false)} />}
     </main>
   )
 }

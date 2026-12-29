@@ -5,7 +5,7 @@ import room912 from '../assets/site/room912.jpg'
 import GameHero from '../components/GameHero.jsx'
 import InkFilter from '../components/InkFilter.jsx'
 import { article7 } from '../data/articles.js'
-import { MAX_WORDS, countWords, limitWords, loadFiles, saveFiles } from '../data/fileProgress.js'
+import { MAX_WORDS, countWords, limitWords, loadFiles, saveFiles, finalFilesNotes } from '../data/fileProgress.js'
 import { formatClock, useReadingClock } from '../lib/useReadingClock.js'
 import './Reading.css'
 import './TwoFilesReading.css'
@@ -72,17 +72,21 @@ function TwoFilesReading({ article = article7 }) {
   const clock = formatClock(useReadingClock())
   const [state, setState] = useState(loadFiles)
   const [announce, setAnnounce] = useState('')
+  const [notesOpen, setNotesOpen] = useState({ b1: false, b2: false })
   const stateRef = useRef(state)
   const events = useRef(state.events)
   const seq = useRef(state.events.length)
   const openedAt = useRef(0)
   const session = useRef(`s${Date.now().toString(36)}`)
   const reached = useRef(-1) // index into REACH of the furthest point that has been on her screen
-  const recorded = useRef({ hotel: state.notes.hotel, bureau: state.notes.bureau })
+  const recorded = useRef(state.events.reduce((notes, event) => {
+    if (event.type === 'note' && notes[event.at] && ['hotel', 'bureau'].includes(event.file)) notes[event.at][event.file] = event.text
+    return notes
+  }, { b1: {}, b2: {} }))
   const timers = useRef({})
   const bodyRef = useRef(null)
   const anchor = useRef(null) // keeps her place while the breaks' spaces appear or go
-  const { notes, game } = state
+  const { breakNotes, game } = state
 
   useEffect(() => { openedAt.current = performance.now() }, [])
 
@@ -128,19 +132,23 @@ function TwoFilesReading({ article = article7 }) {
 
   // a note record goes out when she leaves a field, or stops typing in it for two seconds, and its text has changed
   const flush = (file, at) => {
-    clearTimeout(timers.current[file])
-    const text = stateRef.current.notes[file]
-    if (text === recorded.current[file]) return
-    recorded.current[file] = text
+    const key = `${at}-${file}`
+    clearTimeout(timers.current[key])
+    const text = stateRef.current.breakNotes[at][file] ?? ''
+    if (text === (recorded.current[at][file] ?? '')) return
+    recorded.current[at][file] = text
     log('note', { file, at, text, words: countWords(text), reached: reachedNow() })
     saveFiles({ ...stateRef.current, events: events.current })
   }
   const change = (file, at, raw) => {
     const text = limitWords(raw)
-    update({ notes: { ...stateRef.current.notes, [file]: text } })
+    const previous = stateRef.current.breakNotes
+    const breakNotes = { ...previous, [at]: { ...previous[at], [file]: text } }
+    update({ breakNotes, notes: finalFilesNotes(breakNotes) })
     setAnnounce('')
-    clearTimeout(timers.current[file])
-    timers.current[file] = setTimeout(() => { flush(file, at); setAnnounce(`note-${at}-${file}`) }, IDLE_MS)
+    const key = `${at}-${file}`
+    clearTimeout(timers.current[key])
+    timers.current[key] = setTimeout(() => { flush(file, at); setAnnounce(`note-${at}-${file}`) }, IDLE_MS)
   }
   useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), [])
 
@@ -153,10 +161,13 @@ function TwoFilesReading({ article = article7 }) {
   }, [game])
 
   const file = (from = 'overture') => {
-    flush('hotel', 'b2')
-    flush('bureau', 'b2')
-    if (!stateRef.current.filed) {
-      log('file', { from, hotel: stateRef.current.notes.hotel, bureau: stateRef.current.notes.bureau, reached: reachedNow() })
+    for (const at of ['b1', 'b2']) {
+      for (const file of ['hotel', 'bureau']) flush(file, at)
+    }
+    const { hotel, bureau } = stateRef.current.notes
+    const lastFile = events.current.filter((event) => event.type === 'file').at(-1)
+    if (!stateRef.current.filed || !lastFile || lastFile.hotel !== hotel || lastFile.bureau !== bureau) {
+      log('file', { from, hotel, bureau, reached: reachedNow() })
       update({ filed: true })
     }
     navigate('/receipt/7')
@@ -164,12 +175,35 @@ function TwoFilesReading({ article = article7 }) {
   const plainNext = usePlainNext()
   useFiling(7, file, setGame)
 
-  // a break sits in the gap between two paragraphs: its line, the hotel's note and the Bureau's note
+  // Each reading break keeps its original line; the two notes open only when its marker is chosen.
+  const toggleNotes = (id) => {
+    if (notesOpen[id]) {
+      // Record a pending edit before hiding the field (even if blur did not fire).
+      flush('hotel', id)
+      flush('bureau', id)
+    }
+    setNotesOpen((previous) => ({ ...previous, [id]: !previous[id] }))
+  }
   const breakBlock = (id) => (
     <motion.section className="files__break" key={id} data-reach={id} aria-label={id === 'b1' ? 'First break' : 'Second break'} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: 'easeOut' }}>
       <p className="files__line">{article.breaks[id]}</p>
-      <Note file="hotel" at={id} value={notes.hotel} onChange={change} onLeave={flush} announce={announce} />
-      <Note file="bureau" at={id} value={notes.bureau} onChange={change} onLeave={flush} announce={announce} />
+      <button
+        type="button"
+        className="files__marker"
+        aria-label={`${notesOpen[id] ? 'Close' : 'Open'} ${id === 'b1' ? 'first' : 'second'} break notes`}
+        title={`${notesOpen[id] ? 'Close' : 'Open'} notes`}
+        aria-expanded={notesOpen[id]}
+        aria-controls={`files-notes-${id}`}
+        onClick={() => toggleNotes(id)}
+      >
+        <svg {...iconProps} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 9 7v11l3 3.5 3-3.5V7zM9 7h6M9 18h6" /><path d="M12 7v11" /></svg>
+      </button>
+      <div id={`files-notes-${id}`} hidden={!notesOpen[id]}>
+        {notesOpen[id] && <>
+          <Note file="hotel" at={id} value={breakNotes[id].hotel ?? ''} onChange={change} onLeave={flush} announce={announce} />
+          <Note file="bureau" at={id} value={breakNotes[id].bureau ?? ''} onChange={change} onLeave={flush} announce={announce} />
+        </>}
+      </div>
     </motion.section>
   )
 

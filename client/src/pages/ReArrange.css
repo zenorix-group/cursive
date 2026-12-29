@@ -13,6 +13,7 @@
 
 /* the marker above each paragraph: a plain dot on the outer three, a ¶ on the middle three; the touch area is at least 44px square */
 .rearr__marker-row { display: flex; align-items: center; gap: 4px; min-height: 44px; margin-left: -12px; }
+.rearr__marker-row.is-revealed { margin-left: 0; }
 .rearr__marker {
   position: relative;
   display: inline-grid;
@@ -66,7 +67,8 @@
 .rearr__line.is-over { background: #f1e8d3; }
 .rearr__line.is-from { opacity: 0.55; }
 .rearr__first { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 14px/1.4 var(--text); color: #5b544a; }
-.rearr__line .rearr__title { flex: none; }
+.rearr__line .rearr__title { flex: 0 1 auto; min-width: 0; max-width: 55%; white-space: normal; }
+.rearr__marker-row.is-revealed .rearr__title { max-width: 100%; white-space: normal; }
 
 /* the title she is holding, following her finger */
 .rearr__ghost {

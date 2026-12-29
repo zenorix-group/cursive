@@ -87,14 +87,14 @@ function Landing() {
         <motion.p variants={item} className="intro__eyebrow">An interactive reading platform</motion.p>
         <motion.h1 variants={item} className="intro__title">Read Differently</motion.h1>
         <motion.p variants={item} className="intro__lines">
-          Stories worth your attention.
+          Read a story,
           <br />
-          Questions worth asking,
+          play inside it,
           <br />
-          Things worth noticing
+          and the understanding is yours.
         </motion.p>
         <motion.div variants={item}>
-          <Link className="intro__cta" to="/enter">
+          <Link className="intro__cta" to="/article/1">
           Enter Cursive <span aria-hidden="true">→</span>
         </Link>
           <Link className="intro__signin" to="/login">Already have an account? <span>Sign in</span></Link>

@@ -108,7 +108,7 @@ function CupsReading({ article = article6 }) {
   // a cup flies between the nearest row of four and its seat: an arc from a row on the screen; with none on the screen, a slide in
   // from the screen edge nearest a row
   const flight = (seatId) => {
-    const target = document.querySelector(`[data-seat="${seatId}"] .cups__empty`)?.getBoundingClientRect()
+    const target = document.querySelector(`[data-seat="${seatId}"] .cups__empty, [data-seat="${seatId}"] .cups__mine`)?.getBoundingClientRect()
     const rows = [...document.querySelectorAll('.cups__row')].map((r) => r.getBoundingClientRect())
     if (!target || !rows.length) return { dx: 0, dy: -60 }
     const cx = target.left + target.width / 2
@@ -159,23 +159,23 @@ function CupsReading({ article = article6 }) {
   const plainNext = usePlainNext()
   useFiling(6, file, setGame)
 
-  // one row of four: tapping it shows or hides the seats; a cup she has set leaves an empty outline here
-  const row = (key) => (
-    <motion.button key={key} type="button" className="cups__row" aria-expanded={showSeats} aria-label="Four cups of tea, show the seats" onClick={toggleSeats} whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }}>
-      {cups.map((seat, i) => (
+  // The row contains only cups that are still available to place.
+  const row = (key) => left > 0 && (
+    <motion.button key={key} type="button" className="cups__row" aria-expanded={showSeats} aria-label={`${left} cup${left === 1 ? '' : 's'} of tea remaining, ${showSeats ? 'hide' : 'show'} the seats`} onClick={toggleSeats} whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }}>
+      {cups.map((seat, i) => seat === null && (
         <motion.span
           key={i}
           className="cups__row-cup"
           initial={{ opacity: 0, y: 10 }}
           animate={state.seen ? { opacity: 1, y: 0 } : { opacity: 1, y: [0, -5, 0] }}
           transition={state.seen ? { type: 'spring', stiffness: 300, damping: 20, delay: i * 0.06 } : { duration: 1.1, delay: 1 + i * 0.12, repeat: 3, repeatDelay: 2.4, ease: 'easeInOut' }}
-        ><Cup filled={seat === null} /></motion.span>
+        ><Cup filled /></motion.span>
       ))}
     </motion.button>
   )
 
   const allSet = left === 0
-  // the seat after a sentence: a space held for it, her cups beside its empty cup
+  // Empty seats show a cup outline; occupied seats show placed cups and an add affordance.
   const seat = (id) => {
     const mine = cups.map((c, i) => ({ c, i })).filter((x) => x.c === id)
     const place = id === 's7' ? 'beside' : 'after'
@@ -184,14 +184,16 @@ function CupsReading({ article = article6 }) {
         <span className="cups__anchor" data-anchor={seatIndex(id)} aria-hidden="true" />
         {game && (
           <>
-            <button
-              type="button"
-              className={`cups__empty${showSeats && !allSet ? ' is-on' : ''}`}
-              aria-label={`Seat ${place} ${seatName(id)}, set a cup here`}
-              tabIndex={showSeats && !allSet ? 0 : -1}
-              aria-hidden={!(showSeats && !allSet)}
-              onClick={() => setCup(id)}
-            ><Cup /></button>
+            {(!mine.length || (showSeats && !allSet)) && (
+              <button
+                type="button"
+                className={`cups__empty${mine.length ? ' cups__add' : ''}${showSeats && !allSet ? ' is-on' : ''}`}
+                aria-label={mine.length ? `Add another cup ${place} ${seatName(id)}` : `Seat ${place} ${seatName(id)}, set a cup here`}
+                tabIndex={showSeats && !allSet ? 0 : -1}
+                aria-hidden={!(showSeats && !allSet)}
+                onClick={() => setCup(id)}
+              >{mine.length ? <span aria-hidden="true">+</span> : <Cup />}</button>
+            )}
             <AnimatePresence initial={false} custom={lastBack.current}>
               {mine.map(({ i }) => (
                 <motion.button

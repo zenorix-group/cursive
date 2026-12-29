@@ -32,10 +32,27 @@ const DEMOS = [
   },
 ]
 
+export function KeyboardGuide() {
+  return (
+    <div className="at-guide__keyboard" role="listitem">
+        <strong>Keyboard shortcuts</strong>
+        <span>Tab to focus the Companion first.</span>
+        <dl>
+          <div><dt><kbd>←</kbd></dt><dd>Open Bleed when news is available</dd></div>
+          <div><dt><kbd>→</kbd></dt><dd>Return to Companion</dd></div>
+          <div><dt><kbd>Space</kbd></dt><dd>Open the Overture menu</dd></div>
+          <div><dt><kbd>Enter</kbd></dt><dd>File answers when available; otherwise activate the current game, sign or news</dd></div>
+          <div><dt><kbd>Esc</kbd></dt><dd>Close the Overture menu</dd></div>
+        </dl>
+      </div>
+  )
+}
+
 function CompanionGuide() {
   return (
     <div className="at-guide" role="list">
       <p className="at-guide__intro">This one button does everything. Here is how.</p>
+      <KeyboardGuide />
       {DEMOS.map((demo) => (
         <figure key={demo.key} className="at-guide__card" role="listitem">
           <svg className={`at-guide__scene gd-${demo.key}`} viewBox="0 0 120 72" aria-hidden="true">{demo.scene}</svg>

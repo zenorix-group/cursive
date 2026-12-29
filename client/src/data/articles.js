@@ -1,5 +1,7 @@
 import { plate1 } from './plates.js'
 
+const GAME_DISCLAIMER = 'Nothing is graded. Only Explained.'
+
 export const article1 = {
   number: 1,
   mechanic: 'The Next Question',
@@ -7,8 +9,9 @@ export const article1 = {
   gameInfo: {
     title: 'Three moments in the story ask for your question.',
     body: [
-      'Tap a bar between paragraphs and write the question you would want answered next, in your own words.',
-      'Open a bar again to change or clear your question. Nothing here is graded; a bar left empty is part of your reading too.',
+      'Notice what the story leaves unanswered. Tap the three-dash marker and write the question you want answered next.',
+      'Tap again to edit or clear it; leaving it blank is your choice.',
+      GAME_DISCLAIMER,
     ],
   },
   tagline: 'Ask the question everything else waits on',
@@ -37,8 +40,9 @@ export const article2 = {
   gameInfo: {
     title: 'Three sections of the article are missing.',
     body: [
-      'Open The Call and pick up to five lines from the conversation. Then tap a dot at the end of a paragraph and place the line you think completes it.',
-      'A dot stays an outline until a line is placed. You can change a placement whenever you like; lines you keep but never place are part of your receipt too.',
+      'Notice how a fraudulent call earns your trust. Open The Call and choose up to five lines.',
+      'Tap the dots to place the lines you think complete the missing passages. Change your choices anytime; unplaced lines also appear in your receipt.',
+      GAME_DISCLAIMER,
     ],
   },
   tagline: 'Highlights how easily a fraudulent call can appear genuine.',
@@ -77,8 +81,9 @@ export const article3 = {
   gameInfo: {
     title: 'Three moments in the story ask you to hold.',
     body: [
-      'Press and hold a ± to play a real year of prices, one week at a time. Let go in the week you would act on your money.',
-      'If you never let go, the hold ends at the full stop and counts as holding to the end. Nothing here is graded.',
+      'Explore how timing changes an investment decision. Press and hold ± to move through a real year of prices, one week at a time.',
+      'Release when you would act; holding to the end counts as holding.',
+      GAME_DISCLAIMER,
     ],
   },
   tagline: 'Hold until the year runs out, unless your share abroad leaves 10 to 15 per cent.',
@@ -139,8 +144,9 @@ export const article4 = {
   gameInfo: {
     title: 'Mark the sentences that carry both themes.',
     body: [
-      'A sentence qualifies when it is about writing and the earth in the same breath. One theme alone does not, however good the sentence is.',
-      'Tap a sentence to mark it and tap again to unmark it. File when you are done, keep two of the words offered from what you marked, and write whatever you like with them. Nothing is judged at the tap.',
+      'Find where writing and the earth meet in the same sentence. Tap a sentence to mark it, then tap again to unmark it.',
+      'File when you’re ready, choose two of the suggested words, and write what they bring to mind.',
+      GAME_DISCLAIMER,
     ],
   },
   tagline: 'Mark where writing and the earth share a sentence.',
@@ -220,8 +226,9 @@ export const article5 = {
   gameInfo: {
     title: 'Three titles are in the wrong place.',
     body: [
-      'Tap a marker to show its title. The three marked ¶ are the ones out of place.',
-      'Press and hold a ¶ title, then drop it on another ¶ moment to swap the two. Move them as often as you like, then file. Nothing here is graded.',
+      'Notice how a heading gives each passage its meaning. Tap a marker to reveal its title.',
+      'Press and hold one of the three ¶ titles, then drop it on another ¶ marker to swap them. Rearrange as often as you like, then file.',
+      GAME_DISCLAIMER,
     ],
   },
   tagline: 'Tap a marker to see its title. Three titles are out of place.',
@@ -255,12 +262,13 @@ export const article5 = {
 export const article6 = {
   number: 6,
   mechanic: 'Four Cups',
-  rule: 'You have four cups of tea. Tap them to see the seats, set your cups where you think the old man’s promise comes true, then file. Tap a cup you have set to take it back.',
+  rule: 'You have four cups of tea. Tap them to see the seats, set your cups where you think the old man’s promise comes true, then file. You can put multiple cups on one seat using +. Tap a placed cup once to take it back.',
   gameInfo: {
     title: 'Four cups, seven seats.',
     body: [
-      'Tap the four cups to show the seats, one after each person Murari spends his days on and the last beside the Peepal tree.',
-      'Tap a seat to set a cup there, as many on one seat as you like. Tap a cup you have set to take it back. Nothing here is graded.',
+      'Follow Murari’s conversations and decide where the old man’s promise comes true. Tap the four cups to reveal seven seats.',
+      'Tap an empty seat to place a cup, use + to add more, and tap a placed cup once to take it back. File when ready.',
+      GAME_DISCLAIMER,
     ],
   },
   tagline: 'Set your four cups where the old man’s promise comes true.',
@@ -329,8 +337,9 @@ export const article7 = {
   gameInfo: {
     title: 'Two files, two breaks.',
     body: [
-      'The report pauses twice. At each break, write one note for the hotel’s record and one for the Bureau of Unfiled Incidents, in up to twelve words each.',
-      'The second break shows your notes as you left them, so you can update them as the report gets stranger. Nothing here is graded.',
+      'Separate evidence from the unexplained. At each of the two breaks, write one note for what the hotel can confirm and one for what it cannot, up to twelve words each.',
+      'Write fresh notes at the second break; your first notes stay saved. File when ready.',
+      GAME_DISCLAIMER,
     ],
   },
   tagline: 'Two files on one night: what the hotel can confirm, and what it cannot.',

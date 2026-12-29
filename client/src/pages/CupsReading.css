@@ -22,6 +22,7 @@
 .cups__empty, .cups__mine { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .cups__empty { opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
 .cups__empty.is-on { opacity: 1; pointer-events: auto; }
+.cups__add span { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid #8a6414; border-radius: 50%; color: #8a6414; font: 400 19px/1 sans-serif; }
 .cups__empty:focus-visible, .cups__mine:focus-visible { outline: 2px solid #2b2926; outline-offset: -4px; border-radius: 50%; }
 .cups__mine:disabled { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .cups__empty { transition: none; } }

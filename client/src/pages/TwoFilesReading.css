@@ -2,6 +2,19 @@
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 .read--files { --files-theme: #314099; --files-ink: #1a1d24; }
+
+/* Room 912 subtitle follows its editorial body typeface. */
+.read.read--files .read__head .read__subtitle { font-family: var(--text); }
+/* Article 7 only: a white track, with a distinct sliding knob and dark icons. */
+.read.read--files .hero__game .toggle,
+.read.read--files .hero__game .toggle.is-on { background: #fff; border-color: #fff; }
+.read.read--files .hero__game .toggle__knob,
+.read.read--files .hero__game .toggle.is-on .toggle__knob,
+.read.read--files .hero__game .toggle__knob:active { background: #edf0f3; box-shadow: inset 0 0 0 1px #b9c0c9, 0 1px 2px rgba(0,0,0,.15); }
+.read.read--files .hero__game .toggle__icon,
+.read.read--files .hero__game .toggle.is-on .toggle__icon,
+.read.read--files .hero__game .toggle__idle-feather { color: #1a1d24; filter: none; }
+
 .files__subtitle { margin: calc(var(--u) * -6) 0 calc(var(--u) * 22) !important; font: italic 400 calc(var(--u) * 17)/1.4 var(--text) !important; color: #5b544a; }
 .files__status { margin: 0 0 calc(var(--u) * 20); font: 400 calc(var(--u) * 16)/1.75 var(--text); color: var(--files-ink); }
 .files__itinerary { list-style: none; margin: 0 0 calc(var(--u) * 20); padding: 0 0 0 14px; border-left: 3px solid #d9c9a2; font: 400 calc(var(--u) * 16)/1.75 var(--text); color: var(--files-ink); }
@@ -11,6 +24,13 @@
 /* a break: its line in the theme colour, then the hotel's note and the Bureau's note */
 .files__break { margin: 16px 0; }
 .files__line { margin: 16px 0 8px !important; font: 400 16px/1.55 var(--text) !important; color: var(--files-theme) !important; }
+/* A single vertical pencil marker in the gap, with a full-size tap target. */
+.files__marker { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; margin: 0 auto 6px; border: 0; border-radius: 8px; background: transparent; color: var(--files-theme); cursor: pointer; }
+.files__marker svg { width: 17px; height: 22px; transition: transform .18s ease; }
+.files__marker:hover, .files__marker[aria-expanded="true"] { background: rgba(49,64,153,.08); }
+.files__marker:focus-visible { outline: 2px solid var(--files-theme); outline-offset: 2px; }
+.files__marker:active svg { transform: scale(.94); }
+@media (prefers-reduced-motion: reduce) { .files__marker svg { transition: none; } }
 .files__note { margin: 0 0 8px; }
 .files__label { display: block; font: 400 16px/1.55 var(--text); color: var(--files-ink); }
 .files__field { position: relative; display: flex; align-items: flex-end; gap: 10px; min-height: 44px; border-bottom: 1px solid var(--files-theme); }

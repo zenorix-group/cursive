@@ -30,9 +30,13 @@ import FilesReceipt from './pages/FilesReceipt.jsx'
 import Admin from './admin/Admin.jsx'
 import Login from './pages/Login.jsx'
 import ReadingRoom from './pages/ReadingRoom.jsx'
+import Profile from './pages/Profile.jsx'
 import LoadError from './auth/LoadError.jsx'
 import { useAuth } from './auth/AuthContext.jsx'
 import { article2, article3, article4, article5, article6, article7 } from './data/articles.js'
+
+// Keep the original flag-selection game available for a future prototype.
+const FLAG_GAME_ENABLED = false
 
 // the app proper is for signed-in readers; a guest is sent to sign in and brought back afterwards
 function RequireAuth({ children }) {
@@ -63,7 +67,7 @@ function App() {
     <PageTransition key={location.pathname.startsWith('/admin') ? '/admin' : location.pathname} handoff={handoff}>
     <Routes location={location}>
       <Route path="/" element={<Landing />} />
-      <Route path="/enter" element={<Plate />} />
+      <Route path="/enter" element={FLAG_GAME_ENABLED ? <Plate /> : <Navigate to="/article/1" replace />} />
       <Route path="/article/1" element={<ArticleIntro />} />
       <Route path="/article/2" element={<ArticleIntro article={article2} />} />
       <Route path="/article/3" element={<ArticleIntro article={article3} />} />
@@ -87,6 +91,7 @@ function App() {
       <Route path="/s/:code" element={<SharedReceipt />} />
       <Route path="/admin/*" element={<Admin />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/profile" element={<Profile />} />
       {/* reading and playing never need an account: the sign-in is asked once, at the door, and never as a gate */}
       <Route path="/reading-room" element={<AfterOnboarding><ReadingRoom /></AfterOnboarding>} />
       <Route path="/receipt" element={<Receipt />} />

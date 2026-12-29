@@ -58,7 +58,8 @@ function Login() {
   // the "#create" links (Next article after a receipt or a plain read) only appear once she has read something, so arriving
   // through one opens account creation even if this browser has no record of the onboarding (private window, cleared storage)
   const wantedCreate = window.location.hash === '#create'
-  const canCreate = onboardingDone() || wantedCreate
+  const fromArticleOnePrompt = location.state?.fromArticleOnePrompt === true && location.state?.from === '/article/2'
+  const canCreate = onboardingDone() || wantedCreate || fromArticleOnePrompt
   // the door to the website, reached after the onboarding: the one place she is asked to sign in
   const atDoor = wantedCreate && canCreate
   const [consent, setConsent] = useState(false)
@@ -76,13 +77,13 @@ function Login() {
   useEffect(() => { if (location.hash === '#create') setTab('create') }, [location.hash])
   const asked = useRef(false)
   useEffect(() => { if (atDoor && !asked.current) { asked.current = true; logCompanion('signin', { action: 'asked' }) } }, [atDoor])
-  const notNow = () => { logCompanion('signin', { action: 'declined' }); navigate('/reading-room') }
+  const notNow = () => { logCompanion('signin', { action: 'declined' }); navigate(fromArticleOnePrompt ? '/article/2' : '/reading-room') }
   useEffect(() => () => clearTimeout(timer.current), [])
 
   const show = (which, focus) => {
     setTab(which)
     setEntered(true)
-    try { window.history.replaceState(null, '', `#${which}`) } catch { /* ignore */ }
+    try { window.history.replaceState(fromArticleOnePrompt ? window.history.state : null, '', `#${which}`) } catch { /* ignore */ }
     if (focus) tabRefs.current[which]?.focus()
   }
 
@@ -119,7 +120,7 @@ function Login() {
     setStatus({ signin: '', create: '', error: false, [which]: busyText })
     try {
       await run()
-      if (atDoor) logCompanion('signin', { action: 'accepted' })
+      if (atDoor || fromArticleOnePrompt) logCompanion('signin', { action: 'accepted' })
       setStatus({ signin: '', create: '', error: false, [which]: doneText })
       timer.current = setTimeout(() => navigate(location.state?.from || '/reading-room'), 550)
     } catch (error) {
@@ -186,6 +187,7 @@ function Login() {
                       labelExtra={<a className="forgot" href="#forgot" onClick={(e) => e.preventDefault()}>Forgot password?</a>} />
                     <button className="submit" type="submit" disabled={busy}><span>Sign in</span><span aria-hidden="true">→</span></button>
                     <p className={`status${status.error ? ' status--error' : ''}`} role="status" aria-live="polite">{status.signin}</p>
+                    {fromArticleOnePrompt && <div className="switch"><span>Not ready?</span><button type="button" onClick={notNow}>Continue as guest.</button></div>}
                     {canCreate
                       ? <div className="switch"><span>New to Cursive?</span><button type="button" onClick={() => { show('create', false); window.scrollTo({ top: 0 }) }}>Create an account.</button></div>
                       : <div className="switch"><span>New to Cursive?</span><Link to="/enter" className="switch__link">Start with a short reading.</Link></div>}
@@ -215,7 +217,7 @@ function Login() {
                     </label>
                     <button className="submit" type="submit" disabled={busy}><span>Create account</span><span aria-hidden="true">→</span></button>
                     <p className={`status${status.error ? ' status--error' : ''}`} role="status" aria-live="polite">{status.create}</p>
-                    {atDoor && <div className="switch"><span>Not ready?</span><button type="button" onClick={notNow}>Not now, keep reading.</button></div>}
+                    {(atDoor || fromArticleOnePrompt) && <div className="switch"><span>Not ready?</span><button type="button" onClick={notNow}>Not now, keep reading.</button></div>}
                     <div className="switch"><span>Already have an account?</span><button type="button" onClick={() => { show('signin', false); window.scrollTo({ top: 0 }) }}>Sign in.</button></div>
                   </form>
                 </section>}

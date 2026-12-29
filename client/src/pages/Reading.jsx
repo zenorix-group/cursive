@@ -105,7 +105,6 @@ function Reading({ article = article1 }) {
   const [activeBlank, setActiveBlank] = useState(null)
   const choiceRef = useRef(null)
   const [hintOpen, setHintOpen] = useState(false)
-  const [hintTipHover, setHintTipHover] = useState(false)
   // idle cue for the hint button, like the one on the game switch: until the reader has used it,
   // wiggle the feather, pulse a ring and pop a small tip every few seconds
   const hintControls = useAnimationControls()
@@ -338,20 +337,7 @@ function Reading({ article = article1 }) {
                   </motion.p>
                 )}
               </AnimatePresence>
-              <AnimatePresence>
-                {hintTouched && hintTipHover && !hintOpen && (
-                  <motion.p
-                    key="hint-tip"
-                    className="game-hint__tip"
-                    initial={{ opacity: 0, x: 10, scale: 0.85 }}
-                    animate={{ opacity: 1, x: 0, scale: 1 }}
-                    exit={{ opacity: 0, x: 6, scale: 0.9 }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                  >
-                    Game info
-                  </motion.p>
-                )}
-              </AnimatePresence>
+              <p className="game-hint__tip" aria-hidden="true">Game info</p>
               <motion.button
                 type="button"
                 className="game-hint__button"
@@ -360,10 +346,6 @@ function Reading({ article = article1 }) {
                 aria-controls="game-instructions"
                 animate={hintControls}
                 onPointerDown={() => setHintTouched(true)}
-                onPointerEnter={(e) => e.pointerType === 'mouse' && setHintTipHover(true)}
-                onPointerLeave={() => setHintTipHover(false)}
-                onFocus={(e) => e.target.matches(':focus-visible') && setHintTipHover(true)}
-                onBlur={() => setHintTipHover(false)}
                 onClick={() => {
                   setHintTouched(true)
                   setHintOpen((open) => !open)
@@ -383,13 +365,15 @@ function Reading({ article = article1 }) {
               </motion.button>
               {hintOpen && (
                 <aside id="game-instructions" className="game-hint__card" aria-labelledby="game-instructions-title">
-                  <h2 id="game-instructions-title">{article.gameInfo.title}</h2>
+                  <h2 id="game-instructions-title">{article.mechanic}</h2>
+                  <h3>{article.gameInfo.title}</h3>
                   {article.gameInfo.body.map((line) => <p key={line}>{line}</p>)}
                 </aside>
               )}
             </div>
   ) : null
-  const plainNext = usePlainNext()
+  const defaultNext = usePlainNext()
+  const plainNext = article.number === 1 ? "/article/2" : defaultNext
   // filing is the companion's: the Overture at the last paragraph, or early with a tap on the Blot
   useFiling(article.number, () => {
     saveReadingProgress(article.number, { answers, visitedGaps })
@@ -625,7 +609,7 @@ function Reading({ article = article1 }) {
             // then straight on to the receipt, once the answers have been seen going into the Blot
             savedTimer.current = setTimeout(() => { if (!fileNow('submit')) setSaved(false) }, 750)
           }}>{saved ? "Opening your receipt…" : "Submit Answers"}</button>}
-          {!game && <button type="button" className="read__next" onClick={() => navigate(plainNext)}>Next article</button>}
+          {!game && <button type="button" className="read__next" onClick={() => navigate(plainNext, article.number === 1 ? { state: { afterArticleOne: true } } : undefined)}>Next article</button>}
         </div>
       </article>
     </main>

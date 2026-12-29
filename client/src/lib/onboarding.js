@@ -10,3 +10,17 @@ export function onboardingDone() {
 export function markOnboardingDone() {
   try { localStorage.setItem(KEY, 'done') } catch { /* optional */ }
 }
+
+// A completed reader gets one optional invitation per browser, not a new gate.
+const INVITE_KEY = 'cursive:signin-invite:v1'
+let inviteSeen = false
+
+export function signInInviteSeen() {
+  if (inviteSeen) return true
+  try { return localStorage.getItem(INVITE_KEY) === 'seen' } catch { return false }
+}
+
+export function markSignInInviteSeen() {
+  inviteSeen = true
+  try { localStorage.setItem(INVITE_KEY, 'seen') } catch { /* optional */ }
+}
