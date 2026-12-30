@@ -21,6 +21,8 @@ export function getCachedLiftReceipt(progress) {
 export function generateLiftReceipt(progress) {
   const signature = fingerprint(progress)
   if (pending.has(signature)) return pending.get(signature)
+  const cached = getCachedLiftReceipt(progress)
+  if (cached) return Promise.resolve(cached)
   const request = (async () => {
     const response = await fetch('/api/receipts', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },

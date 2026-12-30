@@ -7,6 +7,7 @@ import gameHero from '../assets/reading/game-hero.png'
 import feather from '../assets/reading/feather.png'
 import { article1 } from '../data/articles.js'
 import { loadReadingProgress, saveReadingProgress } from '../data/readingProgress.js'
+import { prepareReadingReceipt } from '../data/prepareReadingReceipt.js'
 import { callLines, getCallOptions, loadCallProgress, saveCallProgress } from '../data/callProgress.js'
 import { haptic } from '../lib/haptics.js'
 import { absorb } from '../lib/overture.js'
@@ -103,6 +104,13 @@ function Reading({ article = article1 }) {
   usePlaying(game)
   const [callProgress, setCallProgress] = useState(loadCallProgress)
   const [activeBlank, setActiveBlank] = useState(null)
+  const [callSidebar, setCallSidebar] = useState(() => matchMedia('(min-width: 1100px)').matches)
+  useEffect(() => {
+    const media = matchMedia('(min-width: 1100px)')
+    const update = () => setCallSidebar(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
   const choiceRef = useRef(null)
   const [hintOpen, setHintOpen] = useState(false)
   // idle cue for the hint button, like the one on the game switch: until the reader has used it,
@@ -229,6 +237,7 @@ function Reading({ article = article1 }) {
   const questionRef = useRef(null)
   const gapRefs = useRef({})
   const callOptions = getCallOptions(callProgress)
+  const ParagraphGroup = article.number === 2 ? 'div' : Fragment
 
   useEffect(() => {
     if (article.number <= 2 && typeof location.state?.returnScrollY === 'number') {
@@ -242,8 +251,9 @@ function Reading({ article = article1 }) {
 
   useEffect(() => {
     if (activeBlank === null) return
-    choiceRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
-    choiceRef.current?.querySelector('button, a')?.focus({ preventScroll: true })
+    const target = callSidebar ? document.getElementById(`call-blank-${activeBlank}`)?.closest('.call-paragraph') : choiceRef.current
+    target?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    ;(choiceRef.current?.querySelector('li button') || choiceRef.current?.querySelector('button, a'))?.focus({ preventScroll: true })
     const closeOnEscape = (event) => {
       if (event.key === 'Escape') {
         setActiveBlank(null)
@@ -252,7 +262,7 @@ function Reading({ article = article1 }) {
     }
     document.addEventListener('keydown', closeOnEscape)
     return () => document.removeEventListener('keydown', closeOnEscape)
-  }, [activeBlank])
+  }, [activeBlank, callSidebar])
 
   const openCall = () => {
     saveCallProgress(callProgress)
@@ -376,13 +386,17 @@ function Reading({ article = article1 }) {
   const plainNext = article.number === 1 ? "/article/2" : defaultNext
   // filing is the companion's: the Overture at the last paragraph, or early with a tap on the Blot
   useFiling(article.number, () => {
-    saveReadingProgress(article.number, { answers, visitedGaps })
+    const finalAnswers = activeGap !== null && draft.trim() ? { ...answers, [activeGap]: draft } : answers
+    saveReadingProgress(article.number, { answers: finalAnswers, visitedGaps })
     if (article.number === 2) saveCallProgress(callProgress)
+    // If Submit already started generation, this joins it rather than starting again.
+    prepareReadingReceipt(article.number).catch(() => { /* Receipt page shows errors and offers retry. */ })
+    clearTimeout(savedTimer.current)
     navigate(article.number === 2 ? '/receipt/2' : '/receipt')
   }, setGame)
 
   return (
-    <main className={`read${game ? ' read--game' : ''}${article.number === 2 ? ' read--banking' : ''}${activeGap !== null ? ' read--question-open' : ''}`}>
+    <main className={`read${game ? ' read--game' : ''}${article.number === 2 ? ' read--banking' : ''}${activeGap !== null ? ' read--question-open' : ''}${game && article.number === 2 && activeBlank !== null ? ' read--call-open' : ''}`}>
       <svg width="0" height="0" aria-hidden="true" focusable="false">
         <filter id="wet-ink" x="-2%" y="-5%" width="104%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n" />
@@ -497,7 +511,7 @@ function Reading({ article = article1 }) {
         {article.sectionLabel && game && <button type="button" className={`read__section-label${article.number === 2 && callProgress.selectedIds.length === 0 ? ' is-nudge' : ''}`} onClick={openCall}><span aria-hidden="true"><PhoneIcon /></span> {article.sectionLabel}</button>}
 
         {article.body.map((para, i) => (
-          <Fragment key={i}>
+          <ParagraphGroup key={i} {...(article.number === 2 ? { className: `call-paragraph${game && activeBlank === i ? ' is-active' : ''}` } : {})}>
             <p className={focusGap !== null && [focusGap, focusGap + 1].includes(i) ? 'read__context' : undefined}>{focusGap !== null && i === focusGap ? <FocusText text={para} which="before" leaving={leaving} /> : focusGap !== null && i === focusGap + 1 ? <FocusText text={para} which="after" leaving={leaving} /> : para}{game && article.inlineBlankAfter?.includes(i) && <button
               type="button"
               id={`call-blank-${i}`}
@@ -508,8 +522,8 @@ function Reading({ article = article1 }) {
               aria-controls={`call-options-${i}`}
               onClick={() => { setActiveBlank((previous) => previous === i ? null : i); setGame(true); setHintOpen(false) }}
             >{callProgress.answers[i] ? null : <span aria-hidden="true">…</span>}</button>}{game && article.inlineBlankAfter?.includes(i) && callProgress.answers[i] && <span className="read__placed"> {callLines.find((line) => line.id === callProgress.answers[i])?.text}</span>}</p>
-            {game && article.number === 2 && activeBlank === i && <section className="call-options" ref={choiceRef} id={`call-options-${i}`} aria-labelledby={`call-options-title-${i}`}>
-              <header><h2 id={`call-options-title-${i}`}><span aria-hidden="true">▪</span> Place a line</h2><span>Target paragraph</span></header>
+            {game && article.number === 2 && activeBlank === i && (() => { const panel = <section className={`call-options${callSidebar ? ' call-options--sidebar' : ''}`} ref={choiceRef} id={`call-options-${i}`} aria-labelledby={`call-options-title-${i}`}>
+              <header><h2 id={`call-options-title-${i}`}><span aria-hidden="true">▪</span> Place a line</h2><span>Target paragraph</span>{callSidebar && <button type="button" className="call-options__close" aria-label="Close choices" onClick={() => { setActiveBlank(null); document.getElementById(`call-blank-${i}`)?.focus({ preventScroll: true }) }}>×</button>}</header>
               <p className="call-options__description">Choose a line from the transcript to re-anchor the sequence.</p>
               {callProgress.selectedIds.length ? <ul>{callOptions.map((line, index) => <li key={line.id} className={line.used ? 'call-options__used' : undefined} data-used={line.used}><button
                 type="button"
@@ -523,7 +537,7 @@ function Reading({ article = article1 }) {
               ><span className="call-options__number" aria-hidden="true">{String(index + 1).padStart(2, '0')}.</span><span>“{line.text}”</span></button></li>)}</ul> : <p>No lines selected yet. Open The Call to choose up to five.</p>}
               <footer><span>Tap line to set in copy</span><button type="button" onClick={() => { setActiveBlank(null); document.getElementById(`call-blank-${i}`)?.focus({ preventScroll: true }) }}>Dismiss</button></footer>
               <div className="call-options__tools"><button type="button" onClick={openCall}>Review The Call</button>{callProgress.answers[i] && <button type="button" onClick={() => { setCallProgress((previous) => { const nextAnswers = { ...previous.answers }; delete nextAnswers[i]; return { ...previous, answers: nextAnswers } }); requestAnimationFrame(() => choiceRef.current?.querySelector('button')?.focus({ preventScroll: true })) }}>Clear answer</button>}</div>
-            </section>}
+            </section>; return callSidebar ? createPortal(panel, document.body) : panel })()}
             {game && article.number !== 2 && [1, 3, 5].includes(i) && (
               <AnimatePresence initial={false}>
               {activeGap === i ? (
@@ -593,16 +607,18 @@ function Reading({ article = article1 }) {
               )}
               </AnimatePresence>
             )}
-          </Fragment>
+          </ParagraphGroup>
         ))}
 
         <div className={game ? 'read__actions read__actions--game' : 'read__actions'}>
-          {game && <button type="button" className="read__submit" onClick={(event) => {
+          {game && <button type="button" className="read__submit" disabled={saved} onClick={(event) => {
             // include an answer that is typed in an open question but not yet saved
             const pending = activeGap !== null && draft.trim() ? { ...answers, [activeGap]: draft } : answers
             if (pending !== answers) setAnswers(pending)
             saveReadingProgress(article.number, { answers: pending, visitedGaps })
             if (article.number === 2) saveCallProgress(callProgress)
+            // Begin writing during the existing filing animation, before the receipt route mounts.
+            prepareReadingReceipt(article.number).catch(() => { /* Receipt page handles failure. */ })
             setSaved(true)
             absorb('answers', event.currentTarget)
             clearTimeout(savedTimer.current)

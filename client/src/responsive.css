@@ -68,7 +68,7 @@ p, h1, h2, blockquote { overflow-wrap: break-word; }
 .read__title { font-size: clamp(30px, 7.5vw, 38px); }
 .read--banking .read__title { font-size: clamp(28px, 8.5vw, 38px); line-height: 1.02; }
 .read__body p { font-size: 17px; line-height: 1.65; }
-.read--banking .read__body > p { font-size: 17px; line-height: 1.7; }
+.read--banking .read__body > p, .read--banking .call-paragraph > p { font-size: 17px; line-height: 1.7; }
 .read__author { gap: 10px; font-size: 15px; }
 .read__avatar { width: 32px; height: 32px; }
 .read__author-name { min-width: 0; }
@@ -168,7 +168,7 @@ p, h1, h2, blockquote { overflow-wrap: break-word; }
   .read > .hero { position: sticky; top: calc(var(--app-bar-height) + 32px); width: calc(100% - 40px); height: calc(100svh - var(--app-bar-height) - 64px); min-height: 360px; max-height: 960px; aspect-ratio: auto; margin: 32px 0 32px 40px; border: 1px solid #0002; }
   .read .read__body { width: 100%; max-width: 740px; padding: 40px 40px 64px 0; }
   .read__title, .read--banking .read__title { font-size: clamp(36px, 3.4vw, 48px); }
-  .read__body p, .read--banking .read__body > p { font-size: 19px; line-height: 1.7; }
+  .read__body p, .read--banking .read__body > p, .read--banking .call-paragraph > p { font-size: 19px; line-height: 1.7; }
   .call__body { display: grid; grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.2fr); grid-template-rows: auto auto 1fr; align-content: center; align-items: start; gap: 20px 56px; max-width: 1120px; padding: 48px 40px 40px; }
   .call__intro { grid-column: 1; grid-row: 1; }
   .call__description { grid-column: 1; grid-row: 2; margin: 0; font-size: 19px; line-height: 1.5; }

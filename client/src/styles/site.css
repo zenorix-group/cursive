@@ -1075,6 +1075,8 @@
   font: 600 13px/1.25 Inter, system-ui, sans-serif; letter-spacing: 0.01em; white-space: nowrap;
   box-shadow: 0 10px 26px rgba(20, 22, 26, 0.26);
 }
+.at button.at__filecard { pointer-events: auto; border: 0; width: auto; height: auto; min-height: 0; cursor: pointer; }
+.at button.at__filecard:focus-visible { outline: 2px solid #14161a; outline-offset: 3px; }
 .at[data-side='left'] .at__filecard { border-radius: 14px 14px 14px 4px; }
 .at .at__button::after { content: ''; position: absolute; inset: 0; z-index: 0; background: #14161a; border-radius: inherit; transform: scaleY(0); transform-origin: 50% 100%; pointer-events: none; }
 .at .at__button.is-filing::after { transform: scaleY(1); transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1); }

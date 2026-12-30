@@ -5,7 +5,7 @@ import { AnimatePresence, MotionConfig, motion, useAnimationControls } from 'fra
 import { EASE, EASE_IN, SOFT, SPRING, T } from '../lib/motion.js'
 import { haptic } from '../lib/haptics.js'
 import { GLYPH_LEVELS } from './glyphLevels.js'
-import { SIGN_LABEL, TAP_LABEL, doTap, getCompanion, setCompanion, tapRule, useCompanion } from '../lib/companion.js'
+import { SIGN_LABEL, TAP_LABEL, doTap, fileNow, getCompanion, setCompanion, tapRule, useCompanion } from '../lib/companion.js'
 import BackPage from './BackPage.jsx'
 import ReadingStats from './ReadingStats.jsx'
 import { issueCount } from '../data/issue.js'
@@ -94,7 +94,7 @@ function Glyph({ progress, pulse = 0, land = 0, hideFirst = false }) {
 // fixed: in an article the Blot is pinned in the bottom right corner and cannot be dragged; playing: the reader has the game on,
 // so the square holds a drop
 function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = false, readingRoom = false }) {
-  const { playing, swelled, sign, bleed, bleedItems, shelf, bleedCount } = useCompanion()
+  const { playing, swelled, sign, bleed, bleedItems, shelf, bleedCount, articleId } = useCompanion()
   // the strip turns through its items every few seconds; hovering or focusing it holds the current one
   const [slide, setSlide] = useState(0)
   const [holding, setHolding] = useState(false)
@@ -834,7 +834,7 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
       </AnimatePresence>
       <AnimatePresence>
         {(overture || filePhase) && (
-          <FileCard key="filecard" phase={filePhase || 'ready'} side={pos.side} margin={MARGIN} bottom={window.innerHeight - pos.y + 10} still={still} date={fileDate} />
+          <FileCard key="filecard" phase={filePhase || 'ready'} side={pos.side} margin={MARGIN} bottom={window.innerHeight - pos.y + 10} still={still} date={fileDate} onView={overture && !filePhase && (articleId === 1 || articleId === 2) ? () => fileNow('view-receipt') : undefined} />
         )}
       </AnimatePresence>
       <AnimatePresence>

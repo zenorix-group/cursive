@@ -24,6 +24,8 @@ export function getCachedReceipt(articleNumber, questions) {
 export function generateReceipt(articleNumber, questions) {
   const fingerprint = JSON.stringify({ articleNumber, questions })
   if (pending.has(fingerprint)) return pending.get(fingerprint)
+  const cached = getCachedReceipt(articleNumber, questions)
+  if (cached) return Promise.resolve(cached)
   const request = (async () => {
     const response = await fetch('/api/receipts', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },

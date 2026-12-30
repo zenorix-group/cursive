@@ -5,14 +5,15 @@ import { motion } from 'framer-motion'
 // phase: 'ready' | 'saving' | 'stamped'. AssistiveTouch drives the phases and the timing.
 const SPRING = { type: 'spring', stiffness: 320, damping: 30 }
 
-function FileCard({ phase, side, bottom, margin, still, date }) {
+function FileCard({ phase, side, bottom, margin, still, date, onView }) {
   const origin = side === 'left' ? '0% 100%' : '100% 100%'
-  const text = phase === 'stamped' ? `Filed · ${date}` : phase === 'saving' ? 'Saving…' : 'File your answers'
+  const text = phase === 'stamped' ? `Filed · ${date}` : phase === 'saving' ? 'Saving…' : 'View receipt'
+  const clickable = phase === 'ready' && typeof onView === 'function'
+  const Card = clickable ? motion.button : motion.p
   return (
-    <motion.p
+    <Card
       className="at__filecard"
-      role="status"
-      aria-live="polite"
+      {...(clickable ? { type: 'button', onClick: onView, 'aria-label': 'View receipt' } : { role: 'status', 'aria-live': 'polite' })}
       style={{ [side === 'left' ? 'left' : 'right']: margin, bottom, transformOrigin: origin }}
       initial={still ? false : { opacity: 0, y: 8, scale: 0.92 }}
       animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
@@ -20,7 +21,7 @@ function FileCard({ phase, side, bottom, margin, still, date }) {
       transition={still ? { duration: 0 } : SPRING}
     >
       {text}
-    </motion.p>
+    </Card>
   )
 }
 
