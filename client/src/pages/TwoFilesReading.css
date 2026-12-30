@@ -21,11 +21,11 @@
 
 /* a break: its line in the theme colour, then the hotel's note and the Bureau's note */
 .files__break { margin: 16px 0; }
-.files__line { margin: 16px 0 8px !important; font: 400 16px/1.55 var(--text) !important; color: var(--files-theme) !important; }
-/* A single vertical pencil marker in the gap, with a full-size tap target. */
-.files__marker { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; margin: 0 auto 6px; border: 0; border-radius: 8px; background: transparent; color: var(--files-theme); cursor: pointer; }
-.files__marker svg { width: 17px; height: 22px; transition: transform .18s ease; }
-.files__marker:hover, .files__marker[aria-expanded="true"] { background: rgba(49,64,153,.08); }
+/* the break's line, with its pencil at the right edge; the line keeps clear of it so the two never overlap */
+.files__head { position: relative; margin: 16px 0 8px; padding-right: 48px; }
+.files__line { margin: 0 !important; font: 400 16px/1.55 var(--text) !important; color: var(--files-theme) !important; }
+.files__marker { position: absolute; right: -8px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--files-theme); cursor: pointer; }
+.files__marker svg { width: 28px; height: 28px; transition: transform .18s ease; }
 .files__marker:focus-visible { outline: 2px solid var(--files-theme); outline-offset: 2px; }
 .files__marker:active svg { transform: scale(.94); }
 @media (prefers-reduced-motion: reduce) { .files__marker svg { transition: none; } }

@@ -185,18 +185,20 @@ function TwoFilesReading({ article = article7 }) {
   }
   const breakBlock = (id) => (
     <motion.section className="files__break" key={id} data-reach={id} aria-label={id === 'b1' ? 'First break' : 'Second break'} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: 'easeOut' }}>
-      <p className="files__line">{article.breaks[id]}</p>
-      <button
-        type="button"
-        className="files__marker"
-        aria-label={`${notesOpen[id] ? 'Close' : 'Open'} ${id === 'b1' ? 'first' : 'second'} break notes`}
-        title={`${notesOpen[id] ? 'Close' : 'Open'} notes`}
-        aria-expanded={notesOpen[id]}
-        aria-controls={`files-notes-${id}`}
-        onClick={() => toggleNotes(id)}
-      >
-        <svg {...iconProps} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 9 7v11l3 3.5 3-3.5V7zM9 7h6M9 18h6" /><path d="M12 7v11" /></svg>
-      </button>
+      <div className="files__head">
+        <p className="files__line">{article.breaks[id]}</p>
+        <button
+          type="button"
+          className="files__marker"
+          aria-label={`${notesOpen[id] ? 'Close' : 'Open'} ${id === 'b1' ? 'first' : 'second'} break notes`}
+          title={`${notesOpen[id] ? 'Close' : 'Open'} notes`}
+          aria-expanded={notesOpen[id]}
+          aria-controls={`files-notes-${id}`}
+          onClick={() => toggleNotes(id)}
+        >
+          <svg {...iconProps} aria-hidden="true"><path d="M8 5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v11l-4 6-4-6zM8 7h8M8 16h8M12 7v9" /><path d="M10.7 20h2.6L12 22z" fill="currentColor" /></svg>
+        </button>
+      </div>
       <div id={`files-notes-${id}`} hidden={!notesOpen[id]}>
         {notesOpen[id] && <>
           <Note file="hotel" at={id} value={breakNotes[id].hotel ?? ''} onChange={change} onLeave={flush} announce={announce} />
