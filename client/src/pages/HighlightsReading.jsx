@@ -276,6 +276,7 @@ function HighlightsReading({ article = article4 }) {
                   <p className="hh__stage-title" id="hh-words-title">Keep two words.</p>
                   <button type="button" className="hh__skip hh__back" onClick={reopen}>← Back to marking</button>
                 </div>
+                <p className="hh__why">Let’s test your creative skills: choose two, then write one line that uses them.</p>
                 <motion.div layout role="listbox" aria-labelledby="hh-words-title" aria-multiselectable="true" className="hh__words">
                   <AnimatePresence initial={false}>
                     {shown.map((entry, order) => {

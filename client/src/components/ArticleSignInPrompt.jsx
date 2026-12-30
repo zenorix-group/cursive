@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { markSignInInviteSeen } from '../lib/onboarding.js'
 import { logCompanion } from '../lib/companion.js'
 
-// Native modal provides focus containment and Escape dismissal. Only shown after Article One.
-export default function ArticleSignInPrompt({ onDismiss }) {
+// Native modal provides focus containment and Escape dismissal. Shared by Article One and the Reading Room.
+export default function ArticleSignInPrompt({ onDismiss, readingRoom = false }) {
   const dialog = useRef(null)
   const asked = useRef(false)
   const navigate = useNavigate()
@@ -13,26 +14,26 @@ export default function ArticleSignInPrompt({ onDismiss }) {
     if (!el.open) el.showModal()
     if (!asked.current) {
       asked.current = true
-      markSignInInviteSeen()
-      logCompanion('signin', { action: 'asked', articleId: 1 })
+      if (!readingRoom) markSignInInviteSeen()
+      logCompanion('signin', readingRoom ? { action: 'asked', source: 'reading-room' } : { action: 'asked', articleId: 1 })
     }
     return () => { if (el.open) el.close() }
   }, [])
 
   const continueReading = () => {
     dialog.current?.close()
-    logCompanion('signin', { action: 'declined', articleId: 1 })
+    logCompanion('signin', readingRoom ? { action: 'declined', source: 'reading-room' } : { action: 'declined', articleId: 1 })
     onDismiss()
-    requestAnimationFrame(() => document.querySelector('.article__begin')?.focus({ preventScroll: true }))
+    requestAnimationFrame(() => document.querySelector(readingRoom ? '#room-main' : '.article__begin')?.focus({ preventScroll: true }))
   }
 
   const signIn = () => {
     dialog.current?.close()
     onDismiss()
-    navigate('/login', { state: { from: '/article/2', fromArticleOnePrompt: true } })
+    navigate('/login', { state: readingRoom ? { from: '/reading-room', fromReadingRoomPrompt: true } : { from: '/article/2', fromArticleOnePrompt: true } })
   }
 
-  return (
+  const popup = (
     <dialog ref={dialog} className="article-signin" aria-labelledby="article-signin-title" aria-describedby="article-signin-intro article-signin-reason" onCancel={(event) => { event.preventDefault(); continueReading() }}>
       <button type="button" className="article-signin__close" aria-label="Close sign-in invitation" onClick={continueReading}>X</button>
       <p className="article-signin__eyebrow">Welcome to Cursive</p>
@@ -45,4 +46,5 @@ export default function ArticleSignInPrompt({ onDismiss }) {
       </div>
     </dialog>
   )
+  return readingRoom ? createPortal(popup, document.body) : popup
 }

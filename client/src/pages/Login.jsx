@@ -59,8 +59,9 @@ function Login() {
   // through one opens account creation even if this browser has no record of the onboarding (private window, cleared storage)
   const wantedCreate = window.location.hash === '#create'
   const fromArticleOnePrompt = location.state?.fromArticleOnePrompt === true && location.state?.from === '/article/2'
+  const fromReadingRoomPrompt = location.state?.fromReadingRoomPrompt === true && location.state?.from === '/reading-room'
   const fromEarlyArticle = location.state?.fromEarlyArticle === true && ['/article/1', '/article/2', '/read', '/read/2', '/read/2/call', '/receipt', '/receipt/2'].includes(location.state?.from)
-  const canCreate = onboardingDone() || wantedCreate || fromArticleOnePrompt || fromEarlyArticle
+  const canCreate = onboardingDone() || wantedCreate || fromArticleOnePrompt || fromEarlyArticle || fromReadingRoomPrompt
   // the door to the website, reached after the onboarding: the one place she is asked to sign in
   const atDoor = wantedCreate && canCreate && !fromEarlyArticle
   const [consent, setConsent] = useState(false)
@@ -79,13 +80,13 @@ function Login() {
   const asked = useRef(false)
   useEffect(() => { if (atDoor && !asked.current) { asked.current = true; logCompanion('signin', { action: 'asked' }) } }, [atDoor])
   const backToArticle = () => navigate(location.state.from, { state: location.state.returnState })
-  const notNow = () => { logCompanion('signin', { action: 'declined' }); if (fromEarlyArticle) backToArticle(); else navigate(fromArticleOnePrompt ? '/article/2' : '/reading-room') }
+  const notNow = () => { logCompanion('signin', { action: 'declined' }); if (fromEarlyArticle) backToArticle(); else if (fromReadingRoomPrompt) navigate('/reading-room', { state: { skipReadingRoomInvite: true } }); else navigate(fromArticleOnePrompt ? '/article/2' : '/reading-room') }
   useEffect(() => () => clearTimeout(timer.current), [])
 
   const show = (which, focus) => {
     setTab(which)
     setEntered(true)
-    try { window.history.replaceState(fromArticleOnePrompt || fromEarlyArticle ? window.history.state : null, '', `#${which}`) } catch { /* ignore */ }
+    try { window.history.replaceState(fromArticleOnePrompt || fromEarlyArticle || fromReadingRoomPrompt ? window.history.state : null, '', `#${which}`) } catch { /* ignore */ }
     if (focus) tabRefs.current[which]?.focus()
   }
 
@@ -122,7 +123,7 @@ function Login() {
     setStatus({ signin: '', create: '', error: false, [which]: busyText })
     try {
       await run()
-      if (atDoor || fromArticleOnePrompt) logCompanion('signin', { action: 'accepted' })
+      if (atDoor || fromArticleOnePrompt || fromReadingRoomPrompt) logCompanion('signin', { action: 'accepted' })
       setStatus({ signin: '', create: '', error: false, [which]: doneText })
       timer.current = setTimeout(() => fromEarlyArticle ? backToArticle() : navigate(location.state?.from || '/reading-room'), 550)
     } catch (error) {
@@ -144,7 +145,7 @@ function Login() {
         <div className="view" id="view-auth">
           <div className="page">
             <div className="back-row">
-              <Link className="back" to={fromEarlyArticle ? location.state.from : "/"} state={fromEarlyArticle ? location.state.returnState : undefined}><span aria-hidden="true">←</span><span>{fromEarlyArticle ? "Back to article" : "Back to start"}</span></Link>
+              <Link className="back" to={fromEarlyArticle ? location.state.from : fromReadingRoomPrompt ? "/reading-room" : "/"} state={fromEarlyArticle ? location.state.returnState : fromReadingRoomPrompt ? { skipReadingRoomInvite: true } : undefined}><span aria-hidden="true">←</span><span>{fromEarlyArticle ? "Back to article" : fromReadingRoomPrompt ? "Back to Reading Room" : "Back to start"}</span></Link>
             </div>
 
             <div className="layout">
@@ -189,7 +190,7 @@ function Login() {
                       labelExtra={<a className="forgot" href="#forgot" onClick={(e) => e.preventDefault()}>Forgot password?</a>} />
                     <button className="submit" type="submit" disabled={busy}><span>Sign in</span><span aria-hidden="true">→</span></button>
                     <p className={`status${status.error ? ' status--error' : ''}`} role="status" aria-live="polite">{status.signin}</p>
-                    {(fromArticleOnePrompt || fromEarlyArticle) && <div className="switch"><span>Not ready?</span><button type="button" onClick={notNow}>Continue as guest.</button></div>}
+                    {(fromArticleOnePrompt || fromEarlyArticle || fromReadingRoomPrompt) && <div className="switch"><span>Not ready?</span><button type="button" onClick={notNow}>Continue as guest.</button></div>}
                     {canCreate
                       ? <div className="switch"><span>New to Cursive?</span><button type="button" onClick={() => { show('create', false); window.scrollTo({ top: 0 }) }}>Create an account.</button></div>
                       : <div className="switch"><span>New to Cursive?</span><Link to="/enter" className="switch__link">Start with a short reading.</Link></div>}
@@ -219,7 +220,7 @@ function Login() {
                     </label>
                     <button className="submit" type="submit" disabled={busy}><span>Create account</span><span aria-hidden="true">→</span></button>
                     <p className={`status${status.error ? ' status--error' : ''}`} role="status" aria-live="polite">{status.create}</p>
-                    {(atDoor || fromArticleOnePrompt || fromEarlyArticle) && <div className="switch"><span>Not ready?</span><button type="button" onClick={notNow}>Not now, keep reading.</button></div>}
+                    {(atDoor || fromArticleOnePrompt || fromEarlyArticle || fromReadingRoomPrompt) && <div className="switch"><span>Not ready?</span><button type="button" onClick={notNow}>Not now, keep reading.</button></div>}
                     <div className="switch"><span>Already have an account?</span><button type="button" onClick={() => { show('signin', false); window.scrollTo({ top: 0 }) }}>Sign in.</button></div>
                   </form>
                 </section>}

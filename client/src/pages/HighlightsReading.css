@@ -49,6 +49,7 @@
 
 .hh__stage-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .hh__stage-head .hh__stage-title { margin: 0 !important; }
+.read__body .hh__why { margin: 0 0 calc(var(--u) * 14); font: italic 400 calc(var(--u) * 15)/1.5 var(--text); color: #6d665b; }
 .hh__back { white-space: nowrap; }
 
 /* once filed, article 4's file area is empty and the words step follows it directly: no corner spacer, no pointer line, no gap */

@@ -1188,3 +1188,52 @@
 .at .at__gesture-marker { position: fixed; z-index: 1; transform: translateY(-50%); pointer-events: none; max-width: calc(100vw - 120px); padding: 5px 8px; border: 1px solid rgba(20,22,26,.14); border-radius: 7px; background: rgba(251,251,250,.94); color: #14161a; font: 600 11px/1.35 Inter, system-ui, sans-serif; text-align: center; box-shadow: 0 2px 8px rgba(20,22,26,.06); }
 .at .at__button[data-dragging] ~ .at__gesture-marker { visibility: hidden; }
 .at .at-guide-wrap { grid-column: 1 / -1; min-width: 0; }
+
+
+/* Reading Room status filter, paired with Sort. No press/hover movement. */
+.cs.in-room .r-nav button, .cs.in-room .r-nav button:hover, .cs.in-room .r-nav button:active,
+.cs.in-room .r-filter .r-sort__btn, .cs.in-room .r-filter .r-sort__btn:hover, .cs.in-room .r-filter .r-sort__btn:active { transform: none; }
+.cs.in-room .r-selects { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cs.in-room .r-ctl { flex-wrap: wrap; }
+/* Match the Companion's frosted glass. Once its reveal completes, the toolbar
+   must not retain will-change:opacity, which isolates descendant backdrop filters. */
+.cs.in-room .r-tools.rv.in { will-change: auto; }
+.cs.in-room .r-selects .r-sort {
+  background: transparent; border: 1px solid rgba(20,22,26,.18); border-radius: 5px;
+  box-shadow: 0 2px 6px rgba(20,22,26,.06);
+}
+.cs.in-room .r-selects .r-sort__btn {
+  border-radius: 4px; background: rgba(255,255,255,.42);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(20,22,26,.06);
+  transition: background-color .12s ease; transform: none;
+}
+.cs.in-room .r-selects .r-sort__btn:hover, .cs.in-room .r-selects .r-sort__btn:active { transform: none; background-color: rgba(255,255,255,.55); }
+.cs.in-room .r-filter { min-width: 166px; }
+.cs.in-room .r-filter .r-sort__btn svg { transition: none; }
+.cs.in-room .r-selects .r-sort__list {
+  background: rgba(255,255,255,.42);
+  -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8);
+  border: 1px solid rgba(255,255,255,.7); border-radius: 9px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 12px 28px rgba(20,22,26,.20), 0 2px 8px rgba(20,22,26,.10);
+}
+.cs.in-room .r-selects .r-sort__opt { border-radius: 4px; color: #14161a; }
+.cs.in-room .r-selects .r-sort__opt.is-active { background: rgba(255,255,255,.68); color: #14161a; }
+.cs.in-room .r-selects .r-sort__opt.is-selected { color: #14161a; }
+@container page (min-width: 1000px) {
+  .cs.in-room .r-tools { grid-template-columns: minmax(180px,1fr) auto; }
+  .cs.in-room .r-ctl { flex-wrap: nowrap; }
+}
+@container page (max-width: 999px) {
+  .cs.in-room .r-tools { grid-template-columns: minmax(0,1fr); }
+}
+@container page (max-width: 699px) {
+  .cs.in-room .r-selects { width: 100%; gap: 8px; }
+  .cs.in-room .r-selects .r-sort { flex: 1; min-width: 0; }
+  .cs.in-room .r-selects .r-sort__btn { padding: 10px 25px 10px 9px; font-size: 10.5px; letter-spacing: .025em; }
+  .cs.in-room .r-selects .r-sort__btn > span { overflow: hidden; text-overflow: ellipsis; }
+  .cs.in-room .r-selects .r-sort__btn > svg { right: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs.in-room .r-filter, .cs.in-room .r-filter .r-sort__btn { transition: none; }
+}

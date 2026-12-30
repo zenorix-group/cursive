@@ -1,18 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
 import SiteMasthead from '../components/SiteMasthead.jsx'
 import SortSelect from '../components/SortSelect.jsx'
+import ArticleSignInPrompt from '../components/ArticleSignInPrompt.jsx'
 import { useMenuOverride } from '../components/menuContext.jsx'
 import { makeReceiptsItem } from '../components/RouteMenu.jsx'
 import { articleStatus } from '../data/articleStatus.js'
 import { authorPhoto } from '../data/authors.js'
 import GameBadge from '../components/GameBadge.jsx'
 import { pendingMate } from '../data/stacks.js'
-import { CATS, CTA, IMG, STATUSES, catalog } from '../data/catalog.js'
+import { CATS, CTA, IMG, catalog } from '../data/catalog.js'
 import '../styles/site.css'
 
 const LABEL = { ns: 'Not started', ip: 'In progress', done: 'Completed' }
+const STATUS_OPTIONS = [{ value: 'all', label: 'All statuses' }, { value: 'played', label: 'Games played' }, { value: 'left', label: 'Games remaining' }]
 const pad = (n) => String(n).padStart(2, '0')
 const initials = (name) => name.replace(/^Dr\.\s*/, '').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -102,6 +104,8 @@ function Low({ a }) {
 function ReadingRoom() {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const [inviteDismissed, setInviteDismissed] = useState(() => location.state?.skipReadingRoomInvite === true)
   const [filters, setFilters] = useState({ cat: 'all', status: 'all', q: '', sort: 'recent', view: 'split' })
   const roomRef = useRef(null)
   const listRef = useRef(null)
@@ -128,7 +132,7 @@ function ReadingRoom() {
   const items = useMemo(() => {
     const { cat, status, q, sort } = filters
     const list = articles.filter((a) => (
-      (cat === 'all' || a.cat === cat) && (status === 'all' || a.status === status) &&
+      (cat === 'all' || a.cat === cat) && (status === 'all' || (status === 'played' ? a.status === 'done' : a.status !== 'done')) &&
       (!q || `${a.title} ${a.dek} ${a.by} ${a.kick}`.toLowerCase().includes(q))
     ))
     if (sort === 'short') list.sort((a, b) => a.read - b.read)
@@ -225,14 +229,6 @@ function ReadingRoom() {
                   </span>
                 ))}
               </div>
-              <div className="r-stats" id="r-stats" role="group" aria-label="Reading status">
-                <span className="r-vr" aria-hidden="true" />
-                {STATUSES.map(([key, label]) => (
-                  <button key={key} type="button" aria-pressed={filters.status === key} onClick={() => set({ status: key })}>
-                    {key !== 'all' && <span className={`dot dot-${key}`} />}{label}
-                  </button>
-                ))}
-              </div>
             </div>
           </nav>
 
@@ -255,6 +251,8 @@ function ReadingRoom() {
                     <span className="lbl r-count" id="r-count" role="status" aria-live="polite">
                       {filtered ? `${pad(items.length)} of ${pad(articles.length)} articles shown` : `${pad(articles.length)} articles registered`}
                     </span>
+                    <div className="r-selects">
+                    <SortSelect value={filters.status} onChange={(status) => set({ status })} label="Filter articles" prefix="Filter: " className="r-filter" still options={STATUS_OPTIONS} />
                     <SortSelect
                       value={filters.sort}
                       onChange={(sort) => set({ sort })}
@@ -266,13 +264,6 @@ function ReadingRoom() {
                         { value: 'az', label: 'Sort: Title A–Z' },
                       ]}
                     />
-                    <div className="r-views" role="group" aria-label="Layout">
-                      <button type="button" aria-pressed={filters.view === 'grid'} aria-label="Three-column catalog grid" title="Catalog grid" onClick={() => set({ view: 'grid' })}>
-                        <svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor" aria-hidden="true"><rect width="4" height="12" /><rect x="5.5" width="4" height="12" /><rect x="11" width="4" height="12" /></svg>
-                      </button>
-                      <button type="button" aria-pressed={filters.view === 'split'} aria-label="Editorial split view" title="Editorial split" onClick={() => set({ view: 'split' })}>
-                        <svg width="15" height="15" viewBox="0 0 15 15" fill="currentColor" aria-hidden="true"><rect width="9" height="15" /><rect x="10.5" width="4.5" height="6.5" /><rect x="10.5" y="8" width="4.5" height="7" /></svg>
-                      </button>
                     </div>
                   </div>
                 </div>
@@ -326,6 +317,7 @@ function ReadingRoom() {
         </div>
       </div>
       <div id="rprog" ref={barRef} aria-hidden="true" />
+      {!user && !inviteDismissed && <ArticleSignInPrompt readingRoom onDismiss={() => setInviteDismissed(true)} />}
     </div>
   )
 }

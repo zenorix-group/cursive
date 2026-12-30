@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 
 // the app's own dropdown, used in place of a native <select> (which hands the list to the operating system)
-function SortSelect({ value, options, onChange, label = 'Sort' }) {
+function SortSelect({ value, options, onChange, label = 'Sort', className = '', prefix = '', still = false }) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
   const rootRef = useRef(null)
@@ -38,7 +38,7 @@ function SortSelect({ value, options, onChange, label = 'Sort' }) {
   }
 
   return (
-    <div className={`r-sort${open ? ' is-open' : ''}`} ref={rootRef}>
+    <div className={`r-sort${className ? ` ${className}` : ''}${open ? ' is-open' : ''}`} ref={rootRef}>
       <button
         ref={buttonRef}
         type="button"
@@ -50,7 +50,7 @@ function SortSelect({ value, options, onChange, label = 'Sort' }) {
         onClick={() => (open ? closeList(false) : openList())}
         onKeyDown={onKeyDown}
       >
-        <span>{current.label}</span>
+        <span>{prefix}{current.label}</span>
         <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="#0E1118" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
       <AnimatePresence>
@@ -60,10 +60,10 @@ function SortSelect({ value, options, onChange, label = 'Sort' }) {
             className="r-sort__list"
             role="listbox"
             aria-label={label}
-            initial={{ opacity: 0, y: -6, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.12 } }}
-            transition={{ type: 'spring', stiffness: 520, damping: 34 }}
+            initial={still ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97 }}
+            animate={still ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={still ? { opacity: 0, transition: { duration: 0.12 } } : { opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.12 } }}
+            transition={still ? { duration: 0.14, ease: 'easeOut' } : { type: 'spring', stiffness: 520, damping: 34 }}
           >
             {options.map((option, index) => (
               <li
