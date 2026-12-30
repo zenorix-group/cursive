@@ -12,7 +12,6 @@ import './TwoFilesReading.css'
 import BrandLink from '../components/BrandLink.jsx'
 import AuthorAvatar from '../components/AuthorAvatar.jsx'
 import { useFiling, usePlainNext } from '../lib/companion.js'
-import ReceiptButton from '../components/ReceiptButton.jsx'
 
 const iconProps = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
 // the game switch for article 7: a file, and a door
@@ -172,7 +171,7 @@ function TwoFilesReading({ article = article7 }) {
     }
     navigate('/receipt/7')
   }
-  const plainNext = usePlainNext()
+  const plainNext = usePlainNext(7)
   useFiling(7, file, setGame)
 
   // Each reading break keeps its original line; the two notes open only when its marker is chosen.
@@ -241,7 +240,6 @@ function TwoFilesReading({ article = article7 }) {
         })}
 
         <div className="read__actions">
-          {game && <ReceiptButton />}
           {!game && <motion.button type="button" className="read__next" onClick={() => navigate(plainNext)} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}>Next article</motion.button>}
         </div>
       </article>

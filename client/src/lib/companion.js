@@ -1,5 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { useAuth } from '../auth/AuthContext.jsx'
+import { ISSUE } from '../data/stacks.js'
 
 // What the companion (the Blot in the corner) needs from the page, and what a tap on it does.
 // A reading page reports its game with usePlaying(game) and hands over its filing with useFiling(articleId, file, setGame);
@@ -169,8 +170,10 @@ export function useFiling(articleId, file, setGame, settled = false) {
   }, [playing, articleId])
 }
 
-// where a reader who never played goes on to: no receipt, just the next thing
-export function usePlainNext() {
+// where a reader who never played goes on to: no receipt, just the next thing. A guest reads on in issue order (not to the
+// unfiled half of a stack, which would send a reader who never plays back and forth between articles 1 and 2).
+export function usePlainNext(articleId) {
   const { user } = useAuth()
-  return user ? '/reading-room' : '/login#create'
+  if (user) return '/reading-room'
+  return ISSUE.includes(articleId + 1) ? `/article/${articleId + 1}` : '/reading-room'
 }

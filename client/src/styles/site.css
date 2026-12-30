@@ -1189,6 +1189,27 @@
 /* A quiet, non-interactive gesture label beside the idle Reading Room Companion. */
 .at .at__gesture-marker { position: fixed; z-index: 1; transform: translateY(-50%); pointer-events: none; max-width: calc(100vw - 120px); padding: 5px 8px; border: 1px solid rgba(20,22,26,.14); border-radius: 7px; background: rgba(251,251,250,.94); color: #14161a; font: 600 11px/1.35 Inter, system-ui, sans-serif; text-align: center; box-shadow: 0 2px 8px rgba(20,22,26,.06); }
 .at .at__button[data-dragging] ~ .at__gesture-marker { visibility: hidden; }
+/* the reading room's gesture demo (AssistiveTouch): one ring for a tap, a filling square for a hold, two rings for a double tap */
+.at .at__demo { position: fixed; z-index: 2; pointer-events: none; color: #14161a; }
+.at .at__demo i { position: absolute; inset: 0; border: 2px solid currentColor; border-radius: 50%; opacity: 0; }
+.at .at__demo--tap i:first-child { animation: at-demo-ring 2.4s ease-out both; }
+.at .at__demo--double i:first-child { animation: at-demo-ring1 2.4s ease-out both; }
+.at .at__demo--double i:last-child { animation: at-demo-ring2 2.4s ease-out both; }
+.at .at__demo--hold i:first-child { border: 0; border-radius: inherit; background: currentColor; transform-origin: 50% 100%; animation: at-demo-fill 2.4s ease both; }
+.at .at__button.is-demo--tap .at__glyph { animation: at-demo-press 2.4s both; }
+.at .at__button.is-demo--hold .at__glyph { animation: at-demo-held 2.4s both; }
+.at .at__button.is-demo--double .at__glyph { animation: at-demo-twice 2.4s both; }
+@keyframes at-demo-ring { 0%, 10% { transform: scale(0.6); opacity: 0; } 15% { opacity: 0.6; } 60%, 100% { transform: scale(1.8); opacity: 0; } }
+@keyframes at-demo-ring1 { 0%, 8% { transform: scale(0.6); opacity: 0; } 11% { opacity: 0.6; } 38%, 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes at-demo-ring2 { 0%, 22% { transform: scale(0.6); opacity: 0; } 25% { opacity: 0.6; } 60%, 100% { transform: scale(1.8); opacity: 0; } }
+@keyframes at-demo-fill { 0%, 10% { transform: scaleY(0); opacity: 0.18; } 60%, 72% { transform: scaleY(1); opacity: 0.18; } 85%, 100% { transform: scaleY(1); opacity: 0; } }
+@keyframes at-demo-press { 0%, 6%, 22%, 100% { transform: scale(1); } 12% { transform: scale(0.82); } }
+@keyframes at-demo-held { 0%, 6%, 82%, 100% { transform: scale(1); } 14%, 72% { transform: scale(0.84); } }
+@keyframes at-demo-twice { 0%, 4%, 16%, 18%, 30%, 100% { transform: scale(1); } 10%, 24% { transform: scale(0.82); } }
+/* in an article it fades out before it is taken down (5s, the timer in AssistiveTouch) */
+.at .at__gesture-marker.is-brief { animation: at-marker-fade 5s ease forwards; }
+@keyframes at-marker-fade { 0% { opacity: 0; } 8%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .at .at__gesture-marker.is-brief { animation: none; } }
 .at .at-guide-wrap { grid-column: 1 / -1; min-width: 0; }
 
 

@@ -13,7 +13,6 @@ import './Reading.css'
 import './HoldReading.css'
 import BrandLink from '../components/BrandLink.jsx'
 import { useFiling, usePlainNext } from '../lib/companion.js'
-import ReceiptButton from '../components/ReceiptButton.jsx'
 
 const iconProps = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
 // the game switch for article 3: the ± marker, and the globe the money travels to
@@ -57,7 +56,7 @@ function HoldReading({ article = article3 }) {
   }
   useEffect(() => { persist(holds) }, [])
 
-  const plainNext = usePlainNext()
+  const plainNext = usePlainNext(3)
   useFiling(3, (from) => { fileReading(from); navigate('/receipt/3') }, setGame)
 
   return (
@@ -112,7 +111,6 @@ function HoldReading({ article = article3 }) {
         })}
 
         <div className="read__actions">
-          {game && <ReceiptButton />}
           {!game && <button type="button" className="read__next" onClick={() => navigate(plainNext)}>Next article</button>}
         </div>
       </article>

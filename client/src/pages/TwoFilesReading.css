@@ -3,8 +3,6 @@
 
 .read--files { --files-theme: #314099; --files-ink: #1a1d24; }
 
-/* Room 912 subtitle follows its editorial body typeface. */
-.read.read--files .read__head .read__subtitle { font-family: var(--text); }
 /* Article 7 only: a white track, with a distinct sliding knob and dark icons. */
 .read.read--files .hero__game .toggle,
 .read.read--files .hero__game .toggle.is-on { background: #fff; border-color: #fff; }

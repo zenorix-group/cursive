@@ -9,8 +9,7 @@ export const article1 = {
   gameInfo: {
     title: 'Three moments in the story ask for your question.',
     body: [
-      'Notice what the story leaves unanswered. Tap the three-dash marker and write the question you want answered next.',
-      'Tap again to edit or clear it; leaving it blank is your choice.',
+      'Notice what the story leaves open. Tap a three-dash marker and write your question; tap again to edit.',
       GAME_DISCLAIMER,
     ],
   },
@@ -26,7 +25,6 @@ export const article1 = {
     'In March 2019, Nirav Modi was tracked down to a rented apartment in Centre Point, London, after sixteen months of evasion following the collapse of Punjab National Bank’s credit operations in Mumbai. His arrest on a Holborn pavement inaugurated one of the most litigated extradition cases in modern British legal history—a labyrinth of bail applications, sovereign assurances, and medical assessments that tested the resilience of bilateral treaties.',
     'By February 2021, District Judge Sam Goozee at Westminster Magistrates’ Court had formally sent the case to the Home Secretary for extradition approval, dismissing arguments regarding mental health deterioration and Indian prison conditions at Arthur Road’s Barrack 12. Yet across five subsequent appeals, culminations of review petitions, and an extraordinary March 2026 attempt to reopen proceedings under revised psychiatric testimony, the physical distance between Wandsworth Prison and an Indian courtroom remained unbridged.',
     'The British High Court’s eventual refusal to certify questions of general public importance for a Supreme Court challenge appeared to seal the legal trajectory. When Modi’s legal team petitioned the European Court of Human Rights under Rule 39 seeking interim injunctions, the Strasbourg bench initially granted temporary anonymity to the appellant while declining to grant injunctive stay.',
-    'The British High Court’s eventual refusal to certify questions of general public importance for a Supreme Court challenge appeared to seal the legal trajectory. When Modi’s legal team petitioned the European Court of Human Rights under Rule 39 seeking interim injunctions, the Strasbourg bench initially granted temporary anonymity to the appellant while declining to grant injunctive stay.',
     'A spokesman for the Ministry of External Affairs in New Delhi declared that the government would continue its relentless pursuit until fugitives faced Indian justice. Yet between the final gavel and an escort boarding an Air India flight from Heathrow lies a dense thicket of administrative protocol. A formal surrender warrant must be countersigned; logistical escorts from the Central Bureau of Investigation must secure diplomatic overflight clearances; and British prison authorities must execute physical custody transfer at an airfield boundary.',
     'Historically, this bureaucratic transition is where extraditions drift into indeterminate stasis. Files move between consular desks, flight health certificates expire, and parallel administrative appeals regarding travel documents create friction far outside courtroom scrutiny.',
     'The Modi proceeding demonstrates that high-profile extraditions possess two finish lines: the judicial line, marked by judgments and written orders, and the logistical line, marked by wheels up. The former belongs to barristers, the latter to bureaucrats.',
@@ -40,8 +38,7 @@ export const article2 = {
   gameInfo: {
     title: 'Three sections of the article are missing.',
     body: [
-      'Notice how a fraudulent call earns your trust. Open The Call and choose up to five lines.',
-      'Tap the dots to place the lines you think complete the missing passages. Change your choices anytime; unplaced lines also appear in your receipt.',
+      'See how a scam call earns trust. Pick up to five lines in The Call, then tap the dots to place them.',
       GAME_DISCLAIMER,
     ],
   },
@@ -77,12 +74,10 @@ export const article2 = {
 export const article3 = {
   number: 3,
   mechanic: 'The Hold',
-  rule: 'Hold until the year runs out, unless your share abroad leaves 10 to 15 per cent; then let go.',
   gameInfo: {
     title: 'Three moments in the story ask you to hold.',
     body: [
-      'Explore how timing changes an investment decision. Press and hold ± to move through a real year of prices, one week at a time.',
-      'Release when you would act; holding to the end counts as holding.',
+      'See how timing changes an investment. Press and hold ±, and release when you would act. Hold the full year unless your share abroad leaves 10–15 per cent.',
       GAME_DISCLAIMER,
     ],
   },
@@ -140,12 +135,10 @@ export const article3 = {
 export const article4 = {
   number: 4,
   mechanic: 'Hindsight Highlights',
-  rule: 'Mark the sentences that are a combination of the two themes in the article and then write to us with what is running through your head.',
   gameInfo: {
     title: 'Mark the sentences that carry both themes.',
     body: [
-      'Find where writing and the earth meet in the same sentence. Tap a sentence to mark it, then tap again to unmark it.',
-      'File when you’re ready, choose two of the suggested words, and write what they bring to mind.',
+      'Find where writing meets the earth. Tap sentences to mark them, file, then pick two words and write a line.',
       GAME_DISCLAIMER,
     ],
   },
@@ -222,12 +215,10 @@ export const SENTENCE_IDS = article4.body.flatMap((b) => (b.s || b.q || []).map(
 export const article5 = {
   number: 5,
   mechanic: 'Re-Arrange',
-  rule: 'Tap a marker to see its title. The three titles marked ¶ are in the wrong place. Drag each one to the moment it belongs to, then file.',
   gameInfo: {
     title: 'Three titles are in the wrong place.',
     body: [
-      'Notice how a heading gives each passage its meaning. Tap a marker to reveal its title.',
-      'Press and hold one of the three ¶ titles, then drop it on another ¶ marker to swap them. Rearrange as often as you like, then file.',
+      'See how a title shapes a passage. Tap a marker to read it. Tap a ¶ title, then tap the paragraph where it belongs, then file.',
       GAME_DISCLAIMER,
     ],
   },
@@ -262,12 +253,10 @@ export const article5 = {
 export const article6 = {
   number: 6,
   mechanic: 'Four Cups',
-  rule: 'You have four cups of tea. Tap them to see the seats, set your cups where you think the old man’s promise comes true, then file. You can put multiple cups on one seat using +. Tap a placed cup once to take it back.',
   gameInfo: {
     title: 'Four cups, seven seats.',
     body: [
-      'Follow Murari’s conversations and decide where the old man’s promise comes true. Tap the four cups to reveal seven seats.',
-      'Tap an empty seat to place a cup, use + to add more, and tap a placed cup once to take it back. File when ready.',
+      'Find where the old man’s promise comes true. Tap the cups, then a seat. Use + to stack, and tap a placed cup to take it back.',
       GAME_DISCLAIMER,
     ],
   },
@@ -333,12 +322,10 @@ export const article6 = {
 export const article7 = {
   number: 7,
   mechanic: 'Two Files',
-  rule: 'Two files are open on Room 912: the hotel’s record, for what the hotel can confirm, and the Bureau of Unfiled Incidents, for what it cannot. At each of the two breaks in the report, update both notes in up to twelve words each, then file.',
   gameInfo: {
     title: 'Two files, two breaks.',
     body: [
-      'Separate evidence from the unexplained. At each of the two breaks, write one note for what the hotel can confirm and one for what it cannot, up to twelve words each.',
-      'Write fresh notes at the second break; your first notes stay saved. File when ready.',
+      'Separate evidence from mystery. At each break, note what the hotel can confirm and what it cannot, in up to twelve words each.',
       GAME_DISCLAIMER,
     ],
   },

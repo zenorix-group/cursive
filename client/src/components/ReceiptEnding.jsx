@@ -5,13 +5,14 @@ import { logCompanion } from '../lib/companion.js'
 import { onboardingDone } from '../lib/onboarding.js'
 
 // Every receipt ends the same way, with two buttons: Next article, and Back to home. A signed-in reader goes to the other article of
-// her stack if she has not filed it, else the next unfiled article of the issue; a guest, still in onboarding, goes to sign in.
+// her stack if she has not filed it, else the next unfiled article of the issue. A guest goes the same way: reading never asks for
+// an account (the reading room offers one).
 // props: articleId, store (an async function that keeps the receipt in the Overture before she leaves)
 function ReceiptEnding({ articleId, store, nextArticlePath }) {
   const { user } = useAuth()
   const navigate = useNavigate()
-  const next = user ? nextArticle(articleId) : null
-  const nextPath = nextArticlePath ?? (!user ? '/login#create' : next ? `/article/${next}` : '/reading-room')
+  const next = nextArticle(articleId)
+  const nextPath = nextArticlePath ?? (next ? `/article/${next}` : '/reading-room')
   const homePath = user || onboardingDone() ? '/reading-room' : '/'
 
   const go = (choice, path) => (event) => {

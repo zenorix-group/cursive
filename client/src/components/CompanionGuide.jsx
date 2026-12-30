@@ -27,7 +27,7 @@ const DEMOS = [
   {
     key: 'article',
     name: 'In an article',
-    line: 'Tap this button to turn the game on. At the end, tap it again (or See your receipt) to file.',
+    line: 'Tap this button to turn the game on. At the end, tap it again (or View receipt) to file.',
     scene: (<><Square /><path className="gd-ghost" d="M60 30c1.4 3.6 6 7.6 6 11.4a6 6 0 01-12 0c0-3.8 4.6-7.8 6-11.4z" /><path className="gd-drop" d="M60 30c1.4 3.6 6 7.6 6 11.4a6 6 0 01-12 0c0-3.8 4.6-7.8 6-11.4z" /><Finger className="gd-article-finger" /></>),
   },
 ]

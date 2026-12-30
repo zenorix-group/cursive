@@ -12,7 +12,7 @@ const wasUsed = (name) => { try { return localStorage.getItem(usedKey(name)) ===
 const markUsed = (name) => { try { localStorage.setItem(usedKey(name), '1') } catch { /* storage unavailable */ } }
 const spring = { type: 'spring', stiffness: 210, damping: 26, mass: 0.9 }
 
-// props: article ({ number, minutes, gameInfo, rule }), image, game, setGame, KnobIcon (on the knob), EndIcon (idle end of the track),
+// props: article ({ number, minutes, gameInfo }), image, game, setGame, KnobIcon (on the knob), EndIcon (idle end of the track),
 // switchLabel (the switch's accessible name)
 function GameHero({ article, image, game, setGame, KnobIcon, EndIcon, switchLabel = 'Game mode', headline }) {
   usePlaying(game)
@@ -103,7 +103,6 @@ function GameHero({ article, image, game, setGame, KnobIcon, EndIcon, switchLabe
                   <h2 id="game-instructions-title">{article.mechanic}</h2>
                   <h3>{article.gameInfo.title}</h3>
                   {article.gameInfo.body.map((line) => <p key={line}>{line}</p>)}
-                  <p className="game-hint__rules"><b>Rules</b>{article.rule}</p>
                 </aside>
               )}
             </div>

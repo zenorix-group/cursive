@@ -113,7 +113,7 @@ function HighlightsReading({ article = article4 }) {
     navigate('/receipt/4')
   }
   const toOverture = () => { update({ submitted: true }); navigate('/receipt/4') }
-  const plainNext = usePlainNext()
+  const plainNext = usePlainNext(4)
   useFiling(4, file, setGame, filed)
 
   // the highlight sits at the text edge, aligned to the cap height of the sentence's first line box

@@ -128,7 +128,7 @@ async function generateReceipt(body, fetchImpl = fetch) {
     context: {
       article: { title: article.headline, paragraphs: article.body },
       editorialTargets: targets,
-      readerQuestions: questions.map((question, index) => ({ ...question, filed: !!question.text.trim(), afterParagraph: targets[index].gapId + 1 })),
+      readerQuestions: questions.map((question, index) => ({ ...question, filed: !!question.text.trim(), afterParagraph: targets[index].after + 1 })),
     },
   });
   // Model output that fails verification is discarded, never patched; retry while the function still has time.

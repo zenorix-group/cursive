@@ -1,4 +1,4 @@
-/* Article 5, "Re-Arrange". The page borrows Reading.css; this adds the markers, the titles and the fold. */
+/* Article 5, "Re-Arrange". The page borrows Reading.css; this adds the markers, the titles and the moving of them. */
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 .read--rearrange .read__author { margin-bottom: calc(var(--u) * 16); }
@@ -8,8 +8,11 @@
 
 .rearr__moment { padding: 2px 0; border-radius: 6px; }
 .rearr__moment > p { margin-top: 0 !important; }
-.rearr__moment.is-drop { outline: 2px dashed #8a6414; outline-offset: 6px; }
+.rearr__moment.is-drop { outline: 2px dashed #8a6414; outline-offset: 8px; margin-bottom: 22px; }
 .rearr__moment.is-over { background: #f1e8d3; }
+.rearr__moment[role="button"] { cursor: pointer; }
+.rearr__moment[role="button"]:hover, .rearr__moment[role="button"]:focus-visible { background: #f1e8d3; outline-style: solid; }
+.rearr__moment span.rearr__title.is-movable { display: inline-flex; align-items: center; cursor: pointer; }
 
 /* the marker above each paragraph: a plain dot on the outer three, a ¶ on the middle three; the touch area is at least 44px square */
 .rearr__marker-row { display: flex; align-items: center; gap: 4px; min-height: 44px; margin-left: -12px; }
@@ -48,48 +51,20 @@
   border-radius: 999px;
   background: #fbfbfa;
   color: #5c420c;
-  cursor: grab;
-  touch-action: none; /* a held title must not turn into a scroll under her finger */
+  cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   -webkit-appearance: none;
   appearance: none;
 }
-.rearr__title.is-movable:active, .rearr__title.is-held { background: #f1e8d3; cursor: grabbing; }
+.rearr__title.is-movable:active, .rearr__title.is-held { background: #f1e8d3; }
 .rearr__title.is-locked { cursor: default; opacity: 0.85; }
 .rearr__title.is-movable:focus-visible { outline: 2px solid #2b2926; outline-offset: 3px; }
 
-/* while a title is held, the article folds to six lines: marker, title and the paragraph's first sentence */
-.rearr__fold { list-style: none; margin: 0 0 calc(var(--u) * 24); padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.rearr__line { min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 6px 8px; border: 1px solid transparent; border-radius: 10px; }
-.rearr__line.is-drop { outline: 2px dashed #8a6414; outline-offset: -2px; }
-.rearr__line.is-over { background: #f1e8d3; }
-.rearr__line.is-from { opacity: 0.55; }
-.rearr__first { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 14px/1.4 var(--text); color: #5b544a; }
-.rearr__line .rearr__title { flex: 0 1 auto; min-width: 0; max-width: 55%; white-space: normal; }
 .rearr__marker-row.is-revealed .rearr__title { max-width: 100%; white-space: normal; }
 
-/* the title she is holding, following her finger */
-.rearr__ghost {
-  position: fixed;
-  z-index: 40;
-  transform: translate(-50%, -130%);
-  padding: 10px 16px;
-  border: 1.5px solid #8a6414;
-  border-radius: 999px;
-  background: #fbfbfa;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
-  font: 700 calc(var(--u) * 18)/1.2 var(--display);
-  color: #5c420c;
-  pointer-events: none;
-  white-space: nowrap;
-}
-
-
-/* tap to pick up, tap to place: the line that says what to do, and the lines that can take the title */
-.rearr__hint { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 10px 14px; border-left: 3px solid #8a6414; background: #f1e8d3; font: italic 400 calc(var(--u) * 15)/1.4 var(--text); color: #2b2926; }
+/* tap to pick up, tap to place: the line that says what to do stays on screen while she scrolls to the paragraph */
+.rearr__hint { position: fixed; z-index: 40; top: calc(var(--app-bar-height, 56px) + 10px); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 14px; border: 1px solid #8a6414; border-radius: 10px; background: #f1e8d3; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14); font: italic 400 15px/1.4 var(--text); color: #2b2926; }
 .rearr__hint b { font-style: normal; font-weight: 700; }
 .rearr__hint button { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid #2b2926; border-radius: 2px; background: transparent; font: 700 11px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: #2b2926; cursor: pointer; }
-.rearr__line[role="button"] { cursor: pointer; min-height: 64px; }
-.rearr__line[role="button"]:hover, .rearr__line[role="button"]:focus-visible { background: #f1e8d3; outline: 2px solid #8a6414; outline-offset: -2px; }

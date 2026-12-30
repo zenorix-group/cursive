@@ -91,6 +91,10 @@ function Glyph({ progress, pulse = 0, land = 0, hideFirst = false }) {
 }
 
 // a floating, draggable button (like iOS AssistiveTouch) that opens a small menu of the main destinations
+// the reading room's gesture demo: how long each one plays (the same length as its animation in site.css), and what it is called
+const DEMO_MS = 2400
+const DEMO_LABEL = { tap: 'Tap for menu', hold: 'Hold for news', double: 'Double tap for stats' }
+
 // fixed: in an article the Blot is pinned in the bottom right corner and cannot be dragged; playing: the reader has the game on,
 // so the square holds a drop
 function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = false, readingRoom = false }) {
@@ -126,6 +130,14 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
     const hide = setTimeout(() => setHint(false), 9000)
     return () => { clearTimeout(show); clearTimeout(hide) }
   }, [readingRoom, fixed, sign, bleed])
+  // in an article the "Tap for menu" marker is only up for a few seconds, so it does not sit on the text. It comes again with each article.
+  const [articleMarker, setArticleMarker] = useState(false)
+  useEffect(() => {
+    if (!fixed) return undefined
+    setArticleMarker(true)
+    const hide = setTimeout(() => setArticleMarker(false), 5000)
+    return () => { clearTimeout(hide); setArticleMarker(false) }
+  }, [fixed, articleId])
   // a hold on the Blot opens the Bleed, and a hold on the open strip folds it back; the ink fills as she holds
   const [holdFill, setHoldFill] = useState(false)
   const holdTimer = useRef(null)
@@ -154,10 +166,26 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
   // swollen into the Overture, the Blot is one size larger
   // (while a sign waits a tap opens the sign, so the Blot does not swell into a File now it could not honour)
   const overture = fixed && swelled && !sign
+  // "View receipt" is the only receipt button on an article, so a waiting sign does not hide it.
+  // Article 4 files in two steps with its own buttons on the page, so it has no bubble.
+  const viewable = fixed && swelled && articleId !== 4
   const still = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const dim = size
-  const showGestureMarker = readingRoom && !fixed && !open && !sign && !bleed && !shelf && !unfolding && !backPage
-  const gestureLabel = bleedCount > 0 ? 'Tap for menu · Hold for news' : 'Tap for menu'
+  const showGestureMarker = (fixed ? articleMarker && !viewable && !filePhase : readingRoom) && !open && !sign && !bleed && !shelf && !unfolding && !backPage
+  // in an article a tap is the only gesture: there is no hold for news there
+  const gestureLabel = !fixed && bleedCount > 0 ? 'Tap for menu · Hold for news' : 'Tap for menu'
+  // in the reading room the Blot acts out each gesture once, in turn, with the marker naming it; after that the marker stays as it was
+  const [demo, setDemo] = useState(null) // 'tap' | 'hold' | 'double'
+  const demoDone = useRef(false)
+  const canDemo = showGestureMarker && !fixed && !still
+  const hasNews = bleedCount > 0
+  useEffect(() => {
+    if (!canDemo || demoDone.current) return undefined
+    const steps = hasNews ? ['tap', 'hold', 'double'] : ['tap', 'double']
+    const timers = steps.map((step, i) => setTimeout(() => setDemo(step), 600 + i * DEMO_MS))
+    timers.push(setTimeout(() => { demoDone.current = true; setDemo(null) }, 600 + steps.length * DEMO_MS))
+    return () => { timers.forEach(clearTimeout); setDemo(null) }
+  }, [canDemo, hasNews])
   // the wave the drop lands on is the lowest one she has lit, so where it lands shows how far she has read
   const landLevel = progress === null ? 0 : Math.max(0, Math.min(4, Math.ceil(progress * 5 - 0.001) - 1))
   const scale = dim / 47
@@ -321,13 +349,18 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
 
   useEffect(() => () => { clearTimeout(bleedTimer.current); clearTimeout(holdTimer.current); clearTimeout(unfoldTimer.current); fileTimers.current.forEach(clearTimeout) }, [])
 
-  // A reading-room scroll folds the news strip into the same Companion button.
+  // Scrolling down the reading room folds the news strip into the same Companion button.
   // Scrolling does not read a news item or open the menu; that needs its own tap.
   useEffect(() => {
     if (!bleed || fixed || shelf || open) return undefined
-    const startY = window.scrollY
+    // Measured from the highest point reached, so scrolling up never closes it.
+    // Clamped at 0 so the iPhone's bounce at the top is not read as a scroll down.
+    const pageY = () => Math.max(0, window.scrollY)
+    let topY = pageY()
     const onScroll = () => {
-      if (Math.abs(window.scrollY - startY) < 12 || drag.current) return
+      const y = pageY()
+      topY = Math.min(topY, y)
+      if (y - topY < 12 || drag.current) return
       const current = getCompanion()
       if (!current.bleed || current.shelf) return
       clearTimeout(bleedTimer.current)
@@ -488,6 +521,8 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
   const onPointerDown = (event) => {
     if (event.button !== undefined && event.button !== 0 || event.isPrimary === false) return
     setHint(false)
+    setArticleMarker(false)
+    if (demo) { demoDone.current = true; setDemo(null) }
     const rect = buttonRef.current.getBoundingClientRect()
     const canHoldBleed = !fixed && !sign && !open && !merging && !shelf && (bleed || bleedCount > 0)
     drag.current = { id: event.pointerId, dx: event.clientX - rect.left, dy: event.clientY - rect.top, sx: event.clientX, sy: event.clientY, moved: false, startedBleed: Boolean(bleed), target: event.target }
@@ -731,7 +766,6 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
                             <h2 id="companion-game-instructions-title">{item.instructions.mechanic}</h2>
                             <h3>{item.instructions.gameInfo.title}</h3>
                             {item.instructions.gameInfo.body.map((line) => <p key={line}>{line}</p>)}
-                            {item.instructions.rule && <p><strong>Rules</strong> {item.instructions.rule}</p>}
                           </section>
                         )}
                         </Fragment>
@@ -747,7 +781,7 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
       <button
         ref={buttonRef}
         type="button"
-        className={`at__button${shelf ? ' is-shelf' : ''}${bleed ? ' at__button--bleed' : ''}${fixed ? ' at__button--fixed' : ''}${snapping ? ' is-snapping' : ''}${open ? ' is-open' : ''}${filePhase ? ' is-filing' : ''}${filePhase === 'stamped' ? ' is-filed' : ''}${holdFill ? ' is-holding' : ''}${unfolding ? ' is-unfolding' : ''}${absorbing ? ` is-absorbing is-absorbing--${absorbing}` : ''}`}
+        className={`at__button${shelf ? ' is-shelf' : ''}${bleed ? ' at__button--bleed' : ''}${fixed ? ' at__button--fixed' : ''}${snapping ? ' is-snapping' : ''}${open ? ' is-open' : ''}${filePhase ? ' is-filing' : ''}${filePhase === 'stamped' ? ' is-filed' : ''}${holdFill ? ' is-holding' : ''}${canDemo && demo ? ` is-demo is-demo--${demo}` : ''}${unfolding ? ' is-unfolding' : ''}${absorbing ? ` is-absorbing is-absorbing--${absorbing}` : ''}`}
         style={{ width: wide, height: tall, borderRadius: bleed ? 10 : fixed ? 6 : size * 0.3 }}
         aria-label={shown ? `${shown.priority === 'breaking' ? 'Breaking' : shown.kind === 'news' ? 'News' : 'Opportunity'}: ${shown.title}. ${shown.url ? 'Open it' : 'Read more'}` : fixed && !sign ? `${open ? 'Close Companion menu' : 'Open Companion menu'}${progress !== null ? `, ${Math.round(progress * 100)}% read` : ''}` : sign ? `${(sign && SIGN_LABEL[sign.kind]) || TAP_LABEL[rule] || 'Open your apps'}${progress !== null ? `, ${Math.round(progress * 100)}% read` : ''}` : open ? 'Close menu' : progress !== null ? `Open menu, ${Math.round(progress * 100)}% read` : 'Open menu'}
         aria-expanded={open}
@@ -823,18 +857,21 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
       </button>
       {showGestureMarker && (
         <span
-          className="at__gesture-marker"
+          className={`at__gesture-marker${fixed ? ' is-brief' : ''}`}
           style={{ [pos.side === 'left' ? 'left' : 'right']: MARGIN + dim + 8, top: pos.y + dim / 2 }}
           aria-hidden="true"
-        >{gestureLabel}</span>
+        >{(canDemo && demo && DEMO_LABEL[demo]) || gestureLabel}</span>
+      )}
+      {canDemo && demo && (
+        <span key={demo} className={`at__demo at__demo--${demo}`} style={{ [pos.side === 'left' ? 'left' : 'right']: MARGIN, top: pos.y, width: dim, height: dim, borderRadius: dim * 0.3 }} aria-hidden="true"><i /><i /></span>
       )}
       <BleedShelf open={shelf} items={shelfItems} bottom={window.innerHeight - (pos.y - lift + tall)} onClose={() => setCompanion({ shelf: false })} />
       <AnimatePresence>
         <BackPage key="backpage" open={backPage} onClose={() => setBackPage(false)} onPick={(lens) => { setBackPage(false); navigate(`/receipt/vault?lens=${lens.id}`) }} />
       </AnimatePresence>
       <AnimatePresence>
-        {(overture || filePhase) && (
-          <FileCard key="filecard" phase={filePhase || 'ready'} side={pos.side} margin={MARGIN} bottom={window.innerHeight - pos.y + 10} still={still} date={fileDate} onView={overture && !filePhase && (articleId === 1 || articleId === 2) ? () => fileNow('view-receipt') : undefined} />
+        {(viewable || filePhase) && (
+          <FileCard key="filecard" phase={filePhase || 'ready'} side={pos.side} margin={MARGIN} bottom={window.innerHeight - pos.y + 10} still={still} date={fileDate} onView={viewable && !filePhase ? () => fileNow('view-receipt') : undefined} />
         )}
       </AnimatePresence>
       <AnimatePresence>

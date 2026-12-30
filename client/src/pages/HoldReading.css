@@ -57,8 +57,6 @@
 /* once the hold has stopped nothing moves, so the figures close up to their own width */
 .hold__line.is-done .hold__fig { min-width: 0; }
 
-.game-hint__rules { margin-top: 10px !important; padding-top: 10px; border-top: 1px solid #d9d2c3; }
-.game-hint__rules b { display: block; margin-bottom: 3px; font: 700 10px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: #8a6414; }
 
 /* article 3's picture is a landscape photo, with the reader on the right: keep him in the frame at phone width */
 .read.read--hold .hero__img { object-position: 72% 50%; }

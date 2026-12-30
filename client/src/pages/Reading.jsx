@@ -7,11 +7,11 @@ import gameHero from '../assets/reading/game-hero.png'
 import feather from '../assets/reading/feather.png'
 import { article1 } from '../data/articles.js'
 import { loadReadingProgress, saveReadingProgress } from '../data/readingProgress.js'
+import { receiptTargets } from '../data/receiptReferences.js'
 import { prepareReadingReceipt } from '../data/prepareReadingReceipt.js'
 import { callLines, getCallOptions, loadCallProgress, saveCallProgress } from '../data/callProgress.js'
 import { haptic } from '../lib/haptics.js'
-import { absorb } from '../lib/overture.js'
-import { usePlaying, useFiling, usePlainNext, fileNow } from '../lib/companion.js'
+import { usePlaying, useFiling, usePlainNext } from '../lib/companion.js'
 import { formatClock, useReadingClock } from '../lib/useReadingClock.js'
 import './Reading.css'
 import BrandLink from '../components/BrandLink.jsx'
@@ -139,13 +139,13 @@ function Reading({ article = article1 }) {
   const [, setTipShown] = useState(false) // the tip itself now stays while the game is off; this still times the knob's nudge
   const dragged = useRef(false)
   const dragSide = useRef(false)
-  const [saved, setSaved] = useState(false)
-  const savedTimer = useRef(null)
   const spring = { type: 'spring', stiffness: 210, damping: 26, mass: 0.9 }
   const hintRef = useRef(null)
   const [activeGap, setActiveGap] = useState(null)
   // the focus/blur lags behind the panel on close so it can fade out instead of snapping
   const [focusGap, setFocusGap] = useState(null)
+  // the paragraph above the open question
+  const focusAt = receiptTargets.find((target) => target.gapId === focusGap)?.after ?? null
   const [leaving, setLeaving] = useState(false)
   useEffect(() => {
     if (activeGap !== null) {
@@ -382,16 +382,15 @@ function Reading({ article = article1 }) {
               )}
             </div>
   ) : null
-  const defaultNext = usePlainNext()
+  const defaultNext = usePlainNext(article.number)
   const plainNext = article.number === 1 ? "/article/2" : defaultNext
   // filing is the companion's: the Overture at the last paragraph, or early with a tap on the Blot
   useFiling(article.number, () => {
     const finalAnswers = activeGap !== null && draft.trim() ? { ...answers, [activeGap]: draft } : answers
     saveReadingProgress(article.number, { answers: finalAnswers, visitedGaps })
     if (article.number === 2) saveCallProgress(callProgress)
-    // If Submit already started generation, this joins it rather than starting again.
+    // start writing the receipt now, so it is under way before the receipt page mounts
     prepareReadingReceipt(article.number).catch(() => { /* Receipt page shows errors and offers retry. */ })
-    clearTimeout(savedTimer.current)
     navigate(article.number === 2 ? '/receipt/2' : '/receipt')
   }, setGame)
 
@@ -512,7 +511,7 @@ function Reading({ article = article1 }) {
 
         {article.body.map((para, i) => (
           <ParagraphGroup key={i} {...(article.number === 2 ? { className: `call-paragraph${game && activeBlank === i ? ' is-active' : ''}` } : {})}>
-            <p className={focusGap !== null && [focusGap, focusGap + 1].includes(i) ? 'read__context' : undefined}>{focusGap !== null && i === focusGap ? <FocusText text={para} which="before" leaving={leaving} /> : focusGap !== null && i === focusGap + 1 ? <FocusText text={para} which="after" leaving={leaving} /> : para}{game && article.inlineBlankAfter?.includes(i) && <button
+            <p className={focusAt !== null && [focusAt, focusAt + 1].includes(i) ? 'read__context' : undefined}>{focusAt !== null && i === focusAt ? <FocusText text={para} which="before" leaving={leaving} /> : focusAt !== null && i === focusAt + 1 ? <FocusText text={para} which="after" leaving={leaving} /> : para}{game && article.inlineBlankAfter?.includes(i) && <button
               type="button"
               id={`call-blank-${i}`}
               className={`read__inline-blank${callProgress.answers[i] ? ' read__inline-blank--filled' : ''}`}
@@ -538,9 +537,9 @@ function Reading({ article = article1 }) {
               <footer><span>Tap line to set in copy</span><button type="button" onClick={() => { setActiveBlank(null); document.getElementById(`call-blank-${i}`)?.focus({ preventScroll: true }) }}>Dismiss</button></footer>
               <div className="call-options__tools"><button type="button" onClick={openCall}>Review The Call</button>{callProgress.answers[i] && <button type="button" onClick={() => { setCallProgress((previous) => { const nextAnswers = { ...previous.answers }; delete nextAnswers[i]; return { ...previous, answers: nextAnswers } }); requestAnimationFrame(() => choiceRef.current?.querySelector('button')?.focus({ preventScroll: true })) }}>Clear answer</button>}</div>
             </section>; return callSidebar ? createPortal(panel, document.body) : panel })()}
-            {game && article.number !== 2 && [1, 3, 5].includes(i) && (
-              <AnimatePresence initial={false}>
-              {activeGap === i ? (
+            {game && article.number !== 2 && receiptTargets.filter((target) => target.after === i).map(({ gapId: gap }) => (
+              <AnimatePresence key={gap} initial={false}>
+              {activeGap === gap ? (
                 <motion.div
                   key="panel"
                   className="question-wrap"
@@ -553,9 +552,9 @@ function Reading({ article = article1 }) {
                   initial={{ y: -18, scale: 0.96 }}
                   animate={{ y: 0, scale: 1 }}
                   exit={{ y: -12, scale: 0.97 }}
-                  transition={{ type: 'spring', stiffness: 260, damping: 24 }} ref={questionRef} role="dialog" aria-labelledby={`question-title-${i}`}>
+                  transition={{ type: 'spring', stiffness: 260, damping: 24 }} ref={questionRef} role="dialog" aria-labelledby={`question-title-${gap}`}>
                   <div className="question-panel__header">
-                    <span>Q{(i + 1) / 2} · Your question</span>
+                    <span>Q{(gap + 1) / 2} · Your question</span>
                     <div className="question-panel__tools">
                       <span className="question-panel__marks" aria-hidden="true">— — —</span>
                       <button type="button" aria-label="Close question" onClick={closeQuestion}>×</button>
@@ -564,19 +563,19 @@ function Reading({ article = article1 }) {
                   <form className="question-panel__form" onSubmit={(event) => {
                     event.preventDefault()
                     if (!draft.trim()) return
-                    setAnswers((previous) => ({ ...previous, [i]: draft }))
+                    setAnswers((previous) => ({ ...previous, [gap]: draft }))
                     closeQuestion()
                   }}>
                     <div className="question-panel__label">
-                      <label id={`question-title-${i}`} htmlFor={`question-input-${i}`}>What has to be answered next?</label>
+                      <label id={`question-title-${gap}`} htmlFor={`question-input-${gap}`}>What has to be answered next?</label>
                       <span>MARGINALIA</span>
                     </div>
-                    <input id={`question-input-${i}`} value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={4000} autoComplete="off" />
+                    <input id={`question-input-${gap}`} value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={4000} autoComplete="off" />
                     <div className="question-panel__actions">
                       <button type="submit" disabled={!draft.trim()}>Save Question</button>
                       <button type="button" className="question-panel__clear" onClick={() => {
                         setDraft('')
-                        setAnswers((previous) => ({ ...previous, [i]: '' }))
+                        setAnswers((previous) => ({ ...previous, [gap]: '' }))
                         questionRef.current?.querySelector('input')?.focus()
                       }}>Clear</button>
                     </div>
@@ -595,36 +594,22 @@ function Reading({ article = article1 }) {
                   whileTap={{ scale: 0.97 }}
                   transition={{ type: 'spring', stiffness: 380, damping: 22 }}
                   type="button"
-                  ref={(node) => { gapRefs.current[i] = node }}
-                  className={`game-gap game-gap--${answers[i] ? 'answered' : visitedGaps[i] ? 'visited' : 'unopened'}`}
-                  aria-label={`Question ${(i + 1) / 2}: ${answers[i] ? 'answered' : visitedGaps[i] ? 'opened, unanswered' : 'unopened'}`}
+                  ref={(node) => { gapRefs.current[gap] = node }}
+                  className={`game-gap game-gap--${answers[gap] ? 'answered' : visitedGaps[gap] ? 'visited' : 'unopened'}`}
+                  aria-label={`Question ${(gap + 1) / 2}: ${answers[gap] ? 'answered' : visitedGaps[gap] ? 'opened, unanswered' : 'unopened'}`}
                   aria-haspopup="dialog"
-                  onClick={() => openQuestion(i)}
+                  onClick={() => openQuestion(gap)}
                 >
                   <span aria-hidden="true" /><span aria-hidden="true" /><span aria-hidden="true" />
                 </motion.button>
                 </motion.div>
               )}
               </AnimatePresence>
-            )}
+            ))}
           </ParagraphGroup>
         ))}
 
         <div className={game ? 'read__actions read__actions--game' : 'read__actions'}>
-          {game && <button type="button" className="read__submit" disabled={saved} onClick={(event) => {
-            // include an answer that is typed in an open question but not yet saved
-            const pending = activeGap !== null && draft.trim() ? { ...answers, [activeGap]: draft } : answers
-            if (pending !== answers) setAnswers(pending)
-            saveReadingProgress(article.number, { answers: pending, visitedGaps })
-            if (article.number === 2) saveCallProgress(callProgress)
-            // Begin writing during the existing filing animation, before the receipt route mounts.
-            prepareReadingReceipt(article.number).catch(() => { /* Receipt page handles failure. */ })
-            setSaved(true)
-            absorb('answers', event.currentTarget)
-            clearTimeout(savedTimer.current)
-            // then straight on to the receipt, once the answers have been seen going into the Blot
-            savedTimer.current = setTimeout(() => { if (!fileNow('submit')) setSaved(false) }, 750)
-          }}>{saved ? "Opening your receipt…" : "Submit Answers"}</button>}
           {!game && <button type="button" className="read__next" onClick={() => navigate(plainNext, article.number === 1 ? { state: { afterArticleOne: true } } : undefined)}>Next article</button>}
         </div>
       </article>
