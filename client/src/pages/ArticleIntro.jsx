@@ -11,7 +11,6 @@ import quixote from '../assets/site/quixote.jpg'
 import gentleman from '../assets/site/gentleman.jpg'
 import room912 from '../assets/site/room912.jpg'
 import { article1 } from '../data/articles.js'
-import { outsidePath } from '../data/plates.js'
 import './ArticleIntro.css'
 import BrandLink from '../components/BrandLink.jsx'
 
@@ -29,9 +28,6 @@ function ArticleIntro({ article = article1 }) {
   const { user } = useAuth()
   const location = useLocation()
   const [inviteOpen, setInviteOpen] = useState(() => article.number === 2 && !user && (onboardingDone() || location.state?.afterArticleOne === true) && !signInInviteSeen())
-  const { w, h } = article.plate.size
-  const lit = article.plate.flags.find((f) => f.id === article.litFlag)
-  const litPoints = article.litPoints ?? lit.points
   const own = OWN_IMAGE[article.number]
   const crop = article.crop && { width: article.crop.width, marginLeft: article.crop.left, marginTop: article.crop.top }
 
@@ -63,39 +59,6 @@ function ArticleIntro({ article = article1 }) {
             ) : (
             <div className="card__crop" style={crop}>
               <motion.img src={plateImg} alt="" draggable="false" initial={{ scale: 1.12 }} animate={{ scale: 1 }} transition={{ duration: 1.6, ease }} />
-              <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
-                <defs>
-                  <clipPath id="found-flag">
-                    <polygon points={litPoints} />
-                  </clipPath>
-                </defs>
-                <motion.path
-                  className="card__dim"
-                  fillRule="evenodd"
-                  d={outsidePath(litPoints, w, h)}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 1.1, ease: 'easeOut', delay: 0.7 }}
-                />
-                <motion.image
-                  href={plateImg}
-                  width={w}
-                  height={h}
-                  clipPath="url(#found-flag)"
-                  className="card__lit"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 1.1, delay: 0.7 }}
-                />
-                <motion.polygon
-                  className="card__edge"
-                  points={litPoints}
-                  initial={{ pathLength: 0, opacity: 0 }}
-                  animate={{ pathLength: 1, opacity: 1 }}
-                  transition={{ duration: 1.4, ease: 'easeInOut', delay: 0.8 }}
-                />
-                <polygon className="card__run" points={litPoints} pathLength="1" />
-              </svg>
             </div>
             )}
           </div>
@@ -125,6 +88,7 @@ function ArticleIntro({ article = article1 }) {
         </motion.button> : <motion.div {...rise(1.2)}><Link to={article.readPath || '/read'} className="article__begin">
           Begin <span aria-hidden="true">→</span>
         </Link></motion.div>}
+        {!user && article.number <= 2 && <motion.div {...rise(1.3)}><Link className="article__signin" to="/login" state={{ from: location.pathname, fromEarlyArticle: true, returnState: location.state }}>Sign in / Create account</Link></motion.div>}
         </div>
       </div>
       {inviteOpen && !user && <ArticleSignInPrompt onDismiss={() => setInviteOpen(false)} />}

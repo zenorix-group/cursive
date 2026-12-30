@@ -8,7 +8,7 @@ import { receiptStatus } from '../lib/overture.js'
 import { article1, article2, article3, article4, article5, article6, article7 } from '../data/articles.js'
 import { useWaitingSign } from '../lib/signs.js'
 import { useBleed } from '../lib/bleed.js'
-import { setCompanion } from '../lib/companion.js'
+import { getCompanion, setCompanion } from '../lib/companion.js'
 
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -45,7 +45,8 @@ const receiptPath = (n) => (n === 1 ? '/receipt' : `/receipt/${n}`)
 // The floating menu follows the page the reader is on: it offers the next sensible moves from here.
 // Pages with their own actions (the reading room's tabs) take over through useMenuOverride.
 function RouteMenu() {
-  const { pathname } = useLocation()
+  const location = useLocation()
+  const { pathname } = location
   const navigate = useNavigate()
   const { user } = useAuth()
   const { override } = useMenu()
@@ -59,8 +60,15 @@ function RouteMenu() {
   const top = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   const item = (key, label, icon, onClick) => ({ key, label, icon, onClick })
   const room = item('room', 'Reading room', <I.Book />, go('/reading-room'))
+  const earlyArticleStage = ['/read', '/read/2', '/read/2/call', '/receipt', '/receipt/2'].includes(pathname)
+  const earlySignIn = () => {
+    const returnState = { ...location.state }
+    if (inArticle) { returnState.returnScrollY = window.scrollY; returnState.game = getCompanion().playing }
+    navigate('/login', { state: { from: pathname, fromEarlyArticle: true, returnState } })
+  }
   const account = user
     ? item('account', 'Profile', <I.User />, go('/profile'))
+    : earlyArticleStage ? { ...item('account', 'Sign in / Create account', <I.User />, earlySignIn), wide: true }
     : item('account', 'Sign in', <I.User />, go('/login'))
 
   let page = null
@@ -73,7 +81,7 @@ function RouteMenu() {
   // (decided 2026-12-05 after outside feedback: no companion on the landing page at all; on phones it covered "Enter Cursive".
   // The news strip and the Blot begin in the reading room.)
   if (pathname === '/') page = null
-  else if (!user) page = inArticle ? { title: `Reading · ${pad(n)}`, items: [account], bare: true } : pathname === '/reading-room' && override ? override : null
+  else if (!user) page = inArticle || earlyArticleStage ? { title: inArticle ? `Reading · ${pad(n)}` : pathname === '/read/2/call' ? 'The Call' : 'Your receipt', items: [account], bare: true } : pathname === '/reading-room' && override ? override : null
   else if (override) page = override
   else if (pathname === '/reading-room' || pathname === '/enter' || pathname === '/login' || pathname === '/profile') page = null
   else if (/^\/article\/\d+$/.test(pathname)) {

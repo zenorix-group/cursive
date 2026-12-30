@@ -378,13 +378,22 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
   }
 
   // a tap in an article does the next thing the page allows (§3); outside one it opens the menu
-  const tap = () => {
+  const tap = (menuOnly = false) => {
     haptic(8)
     const now = Date.now()
     const twice = now - lastTap.current < 320
     lastTap.current = now
     // in an article a second tap that quick is a slip, not a second command: it must not play, then file
     if (fixed && twice && !sign && !bleed) return
+    // A single pointer tap in an article opens its menu. Enter retains contextual filing.
+    if (fixed && menuOnly && !sign && !bleed) {
+      if (filePhase || merging) return
+      setView(null)
+      setStats(false)
+      setKeyboardMenu(false)
+      setOpen((value) => !value)
+      return
+    }
     // the strip: a tap on "+N more" opens the shelf; a tap on the strip opens its link, or, with no link, the shelf at that item
     // A second tap that quick opens the Overture instead: the strip folds and the reading-room card comes up. So the first tap's
     // action waits a beat (the double-tap window) to see whether a second one follows.
@@ -557,7 +566,7 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
         if (opens) { haptic(10); setOpen(true) }
         return
       }
-      tap()
+      tap(true)
       return
     }
     if (!d.moved) {
@@ -740,7 +749,7 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
         type="button"
         className={`at__button${shelf ? ' is-shelf' : ''}${bleed ? ' at__button--bleed' : ''}${fixed ? ' at__button--fixed' : ''}${snapping ? ' is-snapping' : ''}${open ? ' is-open' : ''}${filePhase ? ' is-filing' : ''}${filePhase === 'stamped' ? ' is-filed' : ''}${holdFill ? ' is-holding' : ''}${unfolding ? ' is-unfolding' : ''}${absorbing ? ` is-absorbing is-absorbing--${absorbing}` : ''}`}
         style={{ width: wide, height: tall, borderRadius: bleed ? 10 : fixed ? 6 : size * 0.3 }}
-        aria-label={shown ? `${shown.priority === 'breaking' ? 'Breaking' : shown.kind === 'news' ? 'News' : 'Opportunity'}: ${shown.title}. ${shown.url ? 'Open it' : 'Read more'}` : fixed || sign ? `${(sign && SIGN_LABEL[sign.kind]) || TAP_LABEL[rule] || 'Open your apps'}${progress !== null ? `, ${Math.round(progress * 100)}% read` : ''}` : open ? 'Close menu' : progress !== null ? `Open menu, ${Math.round(progress * 100)}% read` : 'Open menu'}
+        aria-label={shown ? `${shown.priority === 'breaking' ? 'Breaking' : shown.kind === 'news' ? 'News' : 'Opportunity'}: ${shown.title}. ${shown.url ? 'Open it' : 'Read more'}` : fixed && !sign ? `${open ? 'Close Companion menu' : 'Open Companion menu'}${progress !== null ? `, ${Math.round(progress * 100)}% read` : ''}` : sign ? `${(sign && SIGN_LABEL[sign.kind]) || TAP_LABEL[rule] || 'Open your apps'}${progress !== null ? `, ${Math.round(progress * 100)}% read` : ''}` : open ? 'Close menu' : progress !== null ? `Open menu, ${Math.round(progress * 100)}% read` : 'Open menu'}
         aria-expanded={open}
         onPointerEnter={() => setHolding(true)}
         onPointerLeave={() => setHolding(false)}

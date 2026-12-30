@@ -231,7 +231,7 @@ function Reading({ article = article1 }) {
   const callOptions = getCallOptions(callProgress)
 
   useEffect(() => {
-    if (article.number === 2 && typeof location.state?.returnScrollY === 'number') {
+    if (article.number <= 2 && typeof location.state?.returnScrollY === 'number') {
       window.scrollTo(0, location.state.returnScrollY)
     }
   }, [article.number, location.state])

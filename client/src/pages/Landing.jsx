@@ -87,9 +87,7 @@ function Landing() {
         <motion.p variants={item} className="intro__eyebrow">An interactive reading platform</motion.p>
         <motion.h1 variants={item} className="intro__title">Read Differently</motion.h1>
         <motion.p variants={item} className="intro__lines">
-          Read a story,
-          <br />
-          play inside it,
+          Read a story, play inside it,
           <br />
           and the understanding is yours.
         </motion.p>
