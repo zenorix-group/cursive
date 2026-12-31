@@ -194,7 +194,7 @@ function TwoFilesReading({ article = article7 }) {
   }
   // until a reader has used a pencil, a faint ring leaves it twice as it comes into view
   const [pencilUsed, setPencilUsed] = useState(() => { try { return localStorage.getItem('cursive:used:pencil') === '1' } catch { return false } })
-  const usePencil = (id) => {
+  const openPencil = (id) => {
     setPencilUsed(true)
     try { localStorage.setItem('cursive:used:pencil', '1') } catch { /* storage unavailable */ }
     toggleNotes(id)
@@ -211,7 +211,7 @@ function TwoFilesReading({ article = article7 }) {
           title={`${notesOpen[id] ? 'Close' : 'Open'} notes`}
           aria-expanded={notesOpen[id]}
           aria-controls={`files-notes-${id}`}
-          onClick={() => usePencil(id)}
+          onClick={() => openPencil(id)}
           whileInView={pencilUsed ? undefined : { boxShadow: ['0 0 0 0px rgba(20, 20, 20, 0.18)', '0 0 0 10px rgba(20, 20, 20, 0)'] }}
           viewport={{ once: true, amount: 1 }}
           transition={{ duration: 1.8, ease: 'easeOut', repeat: 1, repeatDelay: 0.6, delay: 0.6 }}
