@@ -53,8 +53,8 @@ test('sends article context and server-only credential; validates generated JSON
       assert.equal(options.headers['x-goog-api-key'], 'test-only-key');
       const request = JSON.parse(options.body);
       const context = JSON.parse(request.contents[0].parts[0].text);
-      assert.equal(context.article.paragraphs.length, 8);
-      assert.deepEqual(context.readerQuestions.map((q) => q.afterParagraph), [2, 4, 6]);
+      assert.equal(context.article.paragraphs.length, 7);
+      assert.deepEqual(context.readerQuestions.map((q) => q.afterParagraph), [2, 3, 5]);
       assert.equal(context.readerQuestions[0].text, questions[0].text);
       return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(analysis()) }] } }] }));
     });
