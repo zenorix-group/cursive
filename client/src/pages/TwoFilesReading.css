@@ -3,16 +3,6 @@
 
 .read--files { --files-theme: #314099; --files-ink: #1a1d24; }
 
-/* Article 7 only: a white track, with a distinct sliding knob and dark icons. */
-.read.read--files .hero__game .toggle,
-.read.read--files .hero__game .toggle.is-on { background: #fff; border-color: #fff; }
-.read.read--files .hero__game .toggle__knob,
-.read.read--files .hero__game .toggle.is-on .toggle__knob,
-.read.read--files .hero__game .toggle__knob:active { background: #edf0f3; box-shadow: inset 0 0 0 1px #b9c0c9, 0 1px 2px rgba(0,0,0,.15); }
-.read.read--files .hero__game .toggle__icon,
-.read.read--files .hero__game .toggle.is-on .toggle__icon,
-.read.read--files .hero__game .toggle__idle-feather { color: #1a1d24; filter: none; }
-
 .files__subtitle { margin: calc(var(--u) * -6) 0 calc(var(--u) * 22) !important; font: italic 400 calc(var(--u) * 17)/1.4 var(--text) !important; color: #5b544a; }
 .files__status { margin: 0 0 calc(var(--u) * 20); font: 400 calc(var(--u) * 16)/1.75 var(--text); color: var(--files-ink); }
 .files__itinerary { list-style: none; margin: 0 0 calc(var(--u) * 20); padding: 0 0 0 14px; border-left: 3px solid #d9c9a2; font: 400 calc(var(--u) * 16)/1.75 var(--text); color: var(--files-ink); }
@@ -21,12 +11,15 @@
 
 /* a break: its line in the theme colour, then the hotel's note and the Bureau's note */
 .files__break { margin: 16px 0; }
-/* the break's line, with its pencil at the right edge; the line keeps clear of it so the two never overlap */
-.files__head { position: relative; margin: 16px 0 8px; padding-right: 48px; }
+/* the break's line, then its pencil centred beneath it, where Article 1 puts its marker */
+.files__head { margin: 16px 0 8px; }
 .files__line { margin: 0 !important; font: 400 16px/1.55 var(--text) !important; color: var(--files-theme) !important; }
-.files__marker { position: absolute; right: -8px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--files-theme); cursor: pointer; }
-.files__marker svg { width: 28px; height: 28px; transition: transform .18s ease; }
-.files__marker:focus-visible { outline: 2px solid var(--files-theme); outline-offset: 2px; }
+.files__marker { display: grid; place-items: center; box-sizing: border-box; width: 44px; height: 44px; margin: 10px auto 0; padding: 0; border: 1px solid var(--files-theme); border-radius: 50%; background: #fff; color: var(--files-theme); cursor: pointer; }
+.files__marker--unopened { color: #141414; border-color: #141414; }
+.files__marker--visited { color: #a34525; border-color: #a34525; }
+.files__marker--answered { color: #daa638; border-color: #daa638; }
+.files__marker svg { width: 24px; height: 24px; transition: transform .18s ease; }
+.files__marker:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .files__marker:active svg { transform: scale(.94); }
 @media (prefers-reduced-motion: reduce) { .files__marker svg { transition: none; } }
 .files__note { margin: 0 0 8px; }

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import gentleman from '../assets/site/gentleman.jpg'
 import GameHero from '../components/GameHero.jsx'
@@ -12,6 +13,7 @@ import './CupsReading.css'
 import BrandLink from '../components/BrandLink.jsx'
 import AuthorAvatar from '../components/AuthorAvatar.jsx'
 import { useFiling, usePlainNext } from '../lib/companion.js'
+import { prepareReadingReceipt } from '../data/prepareReadingReceipt.js'
 
 const iconProps = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
 // the game switch for article 6: a cup of tea, and the tree
@@ -34,12 +36,23 @@ function Cup({ filled }) {
 
 const seatIndex = (id) => SEAT_IDS.indexOf(id) + 1
 
+const HINT_KEY = 'cursive:used:cups-hint'
+const hintWasShown = () => { try { return localStorage.getItem(HINT_KEY) === '1' } catch { return false } }
+const markHintShown = () => { try { localStorage.setItem(HINT_KEY, '1') } catch { /* storage unavailable */ } }
+
 function CupsReading({ article = article6 }) {
   const navigate = useNavigate()
   const clock = formatClock(useReadingClock())
   const [state, setState] = useState(loadCups)
   const [showSeats, setShowSeats] = useState(false)
   const [announce, setAnnounce] = useState('')
+  // how to stack and take back, said once ever: just after her first cup is set
+  const [hint, setHint] = useState(false)
+  useEffect(() => {
+    if (!hint) return undefined
+    const t = setTimeout(() => setHint(false), 7000)
+    return () => clearTimeout(t)
+  }, [hint])
   const stateRef = useRef(state)
   const events = useRef(state.events)
   const seq = useRef(state.events.length)
@@ -130,9 +143,10 @@ function CupsReading({ article = article6 }) {
     origins.current[idx] = flight(seat)
     log('cup', { seatId: seat, reached: reachedSeat(), left: remaining })
     update({ cups: next })
-    // only her cups stay on the page; tapping the row again shows the seats for the next one
-    setShowSeats(false)
-    setAnnounce(`Cup set after ${seatName(seat)}. ${remaining} left among the four.`)
+    // the spots stay open for the next cup; they close once all four are set, or when she taps the row again
+    if (!remaining) setShowSeats(false)
+    if (!hintWasShown()) { markHintShown(); setHint(true) }
+    setAnnounce(`Cup set after ${seatName(seat)}. ${remaining} left among the four. Tap plus to stack, or a placed cup to take it back.`)
   }
   const takeBack = (idx) => {
     const seat = stateRef.current.cups[idx]
@@ -140,6 +154,7 @@ function CupsReading({ article = article6 }) {
     const next = stateRef.current.cups.map((c, i) => (i === idx ? null : c))
     const remaining = next.filter((c) => c === null).length
     lastBack.current = flight(seat)
+    setHint(false)
     log('back', { seatId: seat, reached: reachedSeat(), left: remaining })
     update({ cups: next })
     setAnnounce(`Cup taken back from ${seatName(seat)}. ${remaining} left among the four.`)
@@ -155,7 +170,7 @@ function CupsReading({ article = article6 }) {
 
   const file = (from = 'overture') => {
     if (!stateRef.current.filed) { log('file', { from }); update({ filed: true }) }
-    navigate('/receipt/6')
+    prepareReadingReceipt(6).catch(() => { /* the receipt page shows errors and offers retry */ }); navigate('/receipt/6')
   }
   const plainNext = usePlainNext(6)
   useFiling(6, file, setGame)
@@ -176,7 +191,7 @@ function CupsReading({ article = article6 }) {
   )
 
   const allSet = left === 0
-  // Empty seats show a cup outline; occupied seats show placed cups and an add affordance.
+  // Only her cups are drawn. While the row is open, every seat offers a +: a first cup, or another on top.
   const seat = (id) => {
     const mine = cups.map((c, i) => ({ c, i })).filter((x) => x.c === id)
     const place = id === 's7' ? 'beside' : 'after'
@@ -188,12 +203,12 @@ function CupsReading({ article = article6 }) {
             {(!mine.length || (showSeats && !allSet)) && (
               <button
                 type="button"
-                className={`cups__empty${mine.length ? ' cups__add' : ''}${showSeats && !allSet ? ' is-on' : ''}`}
+                className={`cups__empty cups__add${showSeats && !allSet ? ' is-on' : ''}`}
                 aria-label={mine.length ? `Add another cup ${place} ${seatName(id)}` : `Seat ${place} ${seatName(id)}, set a cup here`}
                 tabIndex={showSeats && !allSet ? 0 : -1}
                 aria-hidden={!(showSeats && !allSet)}
                 onClick={() => setCup(id)}
-              >{mine.length ? <span aria-hidden="true">+</span> : <Cup />}</button>
+              ><span aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1v10M1 6h10" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg></span></button>
             )}
             <AnimatePresence initial={false} custom={lastBack.current}>
               {mine.map(({ i }) => (
@@ -261,6 +276,14 @@ function CupsReading({ article = article6 }) {
           }
           return <p key={i}>{block.p}</p>
         })}
+
+        {createPortal(<AnimatePresence>
+          {hint && game && (
+            <motion.p className="cups__hint" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }}>
+              Tap + to stack. Tap a cup to take it back.
+            </motion.p>
+          )}
+        </AnimatePresence>, document.body)}
 
         <div className="read__actions">
           {!game && <motion.button type="button" className="read__next" onClick={() => navigate(plainNext)} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}>Next article</motion.button>}

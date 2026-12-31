@@ -12,6 +12,7 @@ import './TwoFilesReading.css'
 import BrandLink from '../components/BrandLink.jsx'
 import AuthorAvatar from '../components/AuthorAvatar.jsx'
 import { useFiling, usePlainNext } from '../lib/companion.js'
+import { prepareReadingReceipt } from '../data/prepareReadingReceipt.js'
 
 const iconProps = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
 // the game switch for article 7: a file, and a door
@@ -169,13 +170,21 @@ function TwoFilesReading({ article = article7 }) {
       log('file', { from, hotel, bureau, reached: reachedNow() })
       update({ filed: true })
     }
-    navigate('/receipt/7')
+    prepareReadingReceipt(7).catch(() => { /* the receipt page shows errors and offers retry */ }); navigate('/receipt/7')
   }
   const plainNext = usePlainNext(7)
   useFiling(7, file, setGame)
 
   // Each reading break keeps its original line; the two notes open only when its marker is chosen.
+  // the pencil wears Article 1's three colours: black unopened, rust once opened, gold once a note is written
+  const [visited, setVisited] = useState(() => { try { return JSON.parse(sessionStorage.getItem('cursive:files-visited')) || {} } catch { return {} } })
+  const pencilState = (id) => (Object.values(breakNotes[id] ?? {}).some((text) => text?.trim()) ? 'answered' : visited[id] ? 'visited' : 'unopened')
   const toggleNotes = (id) => {
+    if (!visited[id]) {
+      const seen = { ...visited, [id]: true }
+      setVisited(seen)
+      try { sessionStorage.setItem('cursive:files-visited', JSON.stringify(seen)) } catch { /* storage unavailable */ }
+    }
     if (notesOpen[id]) {
       // Record a pending edit before hiding the field (even if blur did not fire).
       flush('hotel', id)
@@ -183,21 +192,32 @@ function TwoFilesReading({ article = article7 }) {
     }
     setNotesOpen((previous) => ({ ...previous, [id]: !previous[id] }))
   }
+  // until a reader has used a pencil, a faint ring leaves it twice as it comes into view
+  const [pencilUsed, setPencilUsed] = useState(() => { try { return localStorage.getItem('cursive:used:pencil') === '1' } catch { return false } })
+  const usePencil = (id) => {
+    setPencilUsed(true)
+    try { localStorage.setItem('cursive:used:pencil', '1') } catch { /* storage unavailable */ }
+    toggleNotes(id)
+  }
+
   const breakBlock = (id) => (
     <motion.section className="files__break" key={id} data-reach={id} aria-label={id === 'b1' ? 'First break' : 'Second break'} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: 'easeOut' }}>
       <div className="files__head">
         <p className="files__line">{article.breaks[id]}</p>
-        <button
+        <motion.button
           type="button"
-          className="files__marker"
+          className={`files__marker files__marker--${pencilState(id)}`}
           aria-label={`${notesOpen[id] ? 'Close' : 'Open'} ${id === 'b1' ? 'first' : 'second'} break notes`}
           title={`${notesOpen[id] ? 'Close' : 'Open'} notes`}
           aria-expanded={notesOpen[id]}
           aria-controls={`files-notes-${id}`}
-          onClick={() => toggleNotes(id)}
+          onClick={() => usePencil(id)}
+          whileInView={pencilUsed ? undefined : { boxShadow: ['0 0 0 0px rgba(20, 20, 20, 0.18)', '0 0 0 10px rgba(20, 20, 20, 0)'] }}
+          viewport={{ once: true, amount: 1 }}
+          transition={{ duration: 1.8, ease: 'easeOut', repeat: 1, repeatDelay: 0.6, delay: 0.6 }}
         >
           <svg {...iconProps} aria-hidden="true"><path d="M8 5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v11l-4 6-4-6zM8 7h8M8 16h8M12 7v9" /><path d="M10.7 20h2.6L12 22z" fill="currentColor" /></svg>
-        </button>
+        </motion.button>
       </div>
       <div id={`files-notes-${id}`} hidden={!notesOpen[id]}>
         {notesOpen[id] && <>

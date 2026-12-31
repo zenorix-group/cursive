@@ -13,6 +13,7 @@ import BrandLink from '../components/BrandLink.jsx'
 import AuthorAvatar from '../components/AuthorAvatar.jsx'
 import { useFiling, usePlainNext } from '../lib/companion.js'
 import ReceiptButton from '../components/ReceiptButton.jsx'
+import { prepareReadingReceipt } from '../data/prepareReadingReceipt.js'
 
 const iconProps = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
 // the game switch for article 4: a highlighter, and a leaf
@@ -110,9 +111,9 @@ function HighlightsReading({ article = article4 }) {
     if (!ready) return
     log('line', { text: stateRef.current.line, wordA: kept[0].word, wordB: kept[1].word })
     update({ submitted: true })
-    navigate('/receipt/4')
+    prepareReadingReceipt(4).catch(() => { /* the receipt page shows errors and offers retry */ }); navigate('/receipt/4')
   }
-  const toOverture = () => { update({ submitted: true }); navigate('/receipt/4') }
+  const toOverture = () => { update({ submitted: true }); prepareReadingReceipt(4).catch(() => { /* the receipt page shows errors and offers retry */ }); navigate('/receipt/4') }
   const plainNext = usePlainNext(4)
   useFiling(4, file, setGame, filed)
 
@@ -268,7 +269,7 @@ function HighlightsReading({ article = article4 }) {
               <div className="hh__plain">
                 <p>The piece needs two marked sentences.</p>
                 <button type="button" className="hh__skip hh__back" onClick={reopen}>← Back to marking</button>
-                <button type="button" className="read__next" onClick={toOverture}>Go to the Overture <span aria-hidden="true">→</span></button>
+                <button type="button" className="read__next" onClick={toOverture}>View receipt <span aria-hidden="true">→</span></button>
               </div>
             ) : (
               <>
@@ -327,12 +328,12 @@ function HighlightsReading({ article = article4 }) {
                     <motion.span className="hh__rule" aria-hidden="true" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.25 }} />
                     <div className="hh__send">
                       <motion.button type="button" className="read__next" onClick={send} aria-disabled={!ready || undefined} animate={{ opacity: ready ? 1 : 0.45 }} whileHover={ready ? { y: -2 } : undefined} whileTap={ready ? { scale: 0.97 } : undefined}>Send <span aria-hidden="true">→</span></motion.button>
-                      <button type="button" className="hh__skip" onClick={toOverture}>Go to the Overture without writing</button>
+                      <button type="button" className="hh__skip" onClick={toOverture}>View receipt without writing</button>
                     </div>
                   </motion.div>
                 )}
                 </AnimatePresence>
-                {kept.length !== WORDS_KEPT && <button type="button" className="hh__skip" onClick={toOverture}>Go to the Overture without writing</button>}
+                {kept.length !== WORDS_KEPT && <button type="button" className="hh__skip" onClick={toOverture}>View receipt without writing</button>}
               </>
             )}
           </motion.section>

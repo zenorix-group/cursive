@@ -15,7 +15,7 @@ import { usePicksVersion } from '../lib/picks.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 import BleedShelf from './BleedShelf.jsx'
 import FileCard from './FileCard.jsx'
-import CompanionGuide, { KeyboardGuide } from './CompanionGuide.jsx'
+import CompanionGuide from './CompanionGuide.jsx'
 
 const sizeNow = () => (typeof window !== 'undefined' && window.innerWidth >= 900 ? 62 : 47)
 const HOLD_MS = 650 // how long a press is held to open or fold the Bleed (the CSS fill runs the same time)
@@ -153,7 +153,7 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
   const buttonRef = useRef(null)
   const drag = useRef(null)
   const [open, setOpen] = useState(false)
-  const [keyboardMenu, setKeyboardMenu] = useState(false)
+  const [keyboardMenu, setKeyboardMenu] = useState(false) // opened by a key, so focus moves into it and back
   const [instructionsOpen, setInstructionsOpen] = useState(null)
   const [snapping, setSnapping] = useState(false)
   const [pos, setPos] = useState({ side: 'right', y: 0 })
@@ -469,7 +469,15 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
     if (did === 'ripple') setRipple((n) => n + 1)
   }
 
-  // These shortcuts belong to the focused Companion only, never the article's inputs.
+  // Enter files only on a second press, so a stray key never sends a reader to the receipt
+  const [confirmFile, setConfirmFile] = useState(false)
+  useEffect(() => {
+    if (!confirmFile) return undefined
+    const t = setTimeout(() => setConfirmFile(false), 4000)
+    return () => clearTimeout(t)
+  }, [confirmFile])
+
+  // The shortcuts work from the page or the focused Companion, never from a field, another control or an open dialog.
   // Space opens the menu independently of the contextual tap (which may file answers).
   const onCompanionKeyDown = (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return
@@ -512,11 +520,30 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
       setKeyboardMenu(false)
       setOpen(false)
     } else if (rule === 'overture') {
-      startFiling()
+      if (confirmFile) { setConfirmFile(false); startFiling() } else setConfirmFile(true)
     } else if (fixed || sign || bleed) {
       tap()
     }
   }
+
+  const keyHandler = useRef(onCompanionKeyDown)
+  keyHandler.current = onCompanionKeyDown
+  useEffect(() => {
+    const fromPage = (event) => {
+      const el = event.target
+      // the Companion's own button handles its keys itself
+      if (event.defaultPrevented || el === buttonRef.current) return
+      if (el.closest?.('input, textarea, select, [contenteditable="true"], [role="slider"], [role="radiogroup"], [role="tablist"], [role="listbox"]')) return
+      // Space and Enter already mean something on a button or a link; the arrows do not
+      if ((event.key === ' ' || event.key === 'Enter') && el.closest?.('button, a, summary, label, [role="button"], [role="switch"], [tabindex]')) return
+      if ([...document.querySelectorAll('[role="dialog"], dialog[open], [aria-modal="true"]')].some((d) => d.getClientRects().length)) return
+      keyHandler.current(event)
+      // as before, Space leaves the keyboard on the Companion, ready to close it again
+      if (event.key === ' ' && event.defaultPrevented) buttonRef.current?.focus({ preventScroll: true })
+    }
+    window.addEventListener('keydown', fromPage)
+    return () => window.removeEventListener('keydown', fromPage)
+  }, [])
 
   const onPointerDown = (event) => {
     if (event.button !== undefined && event.button !== 0 || event.isPrimary === false) return
@@ -741,7 +768,6 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
                           Issue · {count} of 6
                         </motion.p>
                       )}
-                      {keyboardMenu && <motion.div className="at-guide-wrap" variants={itemVariants}><KeyboardGuide /></motion.div>}
                       {items.map((item) => (
                         <Fragment key={item.key}>
                         <motion.button
@@ -869,8 +895,11 @@ function AssistiveTouch({ items, title, tone = 'dark', progress = null, fixed = 
       <AnimatePresence>
         <BackPage key="backpage" open={backPage} onClose={() => setBackPage(false)} onPick={(lens) => { setBackPage(false); navigate(`/receipt/vault?lens=${lens.id}`) }} />
       </AnimatePresence>
+      {confirmFile && !open && !filePhase && (
+        <p className="at__confirm" role="status">Press Enter again to file</p>
+      )}
       <AnimatePresence>
-        {(viewable || filePhase) && (
+        {((viewable && !open) || filePhase) && (
           <FileCard key="filecard" phase={filePhase || 'ready'} side={pos.side} margin={MARGIN} bottom={window.innerHeight - pos.y + 10} still={still} date={fileDate} onView={viewable && !filePhase ? () => fileNow('view-receipt') : undefined} />
         )}
       </AnimatePresence>

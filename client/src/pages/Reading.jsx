@@ -117,14 +117,6 @@ function Reading({ article = article1 }) {
   // wiggle the feather, pulse a ring and pop a small tip every few seconds
   const hintControls = useAnimationControls()
   const [hintTouched, setHintTouchedState] = useState(() => wasUsed(`hint:${article.number}`))
-  // the bubble over the button stays 15 seconds after the game is switched on, then folds back into the button
-  const [nudgeOn, setNudgeOn] = useState(false)
-  useEffect(() => {
-    if (!game || hintTouched) { setNudgeOn(false); return undefined }
-    setNudgeOn(true)
-    const t = setTimeout(() => setNudgeOn(false), 15000)
-    return () => clearTimeout(t)
-  }, [game, hintTouched])
   const setHintTouched = (v) => { setHintTouchedState(v); if (v) markUsed(`hint:${article.number}`) }
   const [hintTip, setHintTip] = useState(false)
   const [hintRing, setHintRing] = useState(0)
@@ -333,20 +325,6 @@ function Reading({ article = article1 }) {
   useEffect(() => { const el = document.getElementById('game-info-slot'); setHintSlot((prev) => (prev === el ? prev : el)) })
   const hintNode = game ? (
             <div className="game-hint" ref={hintRef}>
-              <AnimatePresence>
-                {nudgeOn && !hintOpen && (
-                  <motion.p
-                    key="hint-nudge"
-                    className="game-hint__nudge"
-                    initial={{ opacity: 0, y: -10, scale: 0.85 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -6, scale: 0.9 }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                  >
-                    Tap here to see<br />how the game works.
-                  </motion.p>
-                )}
-              </AnimatePresence>
               <p className="game-hint__tip" aria-hidden="true">Game info</p>
               <motion.button
                 type="button"
@@ -553,32 +531,23 @@ function Reading({ article = article1 }) {
                   animate={{ y: 0, scale: 1 }}
                   exit={{ y: -12, scale: 0.97 }}
                   transition={{ type: 'spring', stiffness: 260, damping: 24 }} ref={questionRef} role="dialog" aria-labelledby={`question-title-${gap}`}>
-                  <div className="question-panel__header">
-                    <span>Q{(gap + 1) / 2} · Your question</span>
-                    <div className="question-panel__tools">
-                      <span className="question-panel__marks" aria-hidden="true">— — —</span>
-                      <button type="button" aria-label="Close question" onClick={closeQuestion}>×</button>
-                    </div>
-                  </div>
                   <form className="question-panel__form" onSubmit={(event) => {
                     event.preventDefault()
                     if (!draft.trim()) return
                     setAnswers((previous) => ({ ...previous, [gap]: draft }))
                     closeQuestion()
                   }}>
-                    <div className="question-panel__label">
-                      <label id={`question-title-${gap}`} htmlFor={`question-input-${gap}`}>What has to be answered next?</label>
-                      <span>MARGINALIA</span>
-                    </div>
-                    <input id={`question-input-${gap}`} value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={4000} autoComplete="off" />
-                    <div className="question-panel__actions">
-                      <button type="submit" disabled={!draft.trim()}>Save Question</button>
-                      <button type="button" className="question-panel__clear" onClick={() => {
-                        setDraft('')
-                        setAnswers((previous) => ({ ...previous, [gap]: '' }))
-                        questionRef.current?.querySelector('input')?.focus()
-                      }}>Clear</button>
-                    </div>
+                    <label className="question-panel__label" id={`question-title-${gap}`} htmlFor={`question-input-${gap}`}>What has to be answered next?</label>
+                    <input id={`question-input-${gap}`} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="What has to be answered next?" maxLength={4000} autoComplete="off" enterKeyHint="done" />
+                    {answers[gap] && <button type="button" className="question-panel__clear" onClick={() => {
+                      setDraft('')
+                      setAnswers((previous) => ({ ...previous, [gap]: '' }))
+                      questionRef.current?.querySelector('input')?.focus()
+                    }}>Clear</button>}
+                    <button type="button" className="question-panel__close" aria-label="Close question" onClick={closeQuestion}>×</button>
+                    <button type="submit" className="question-panel__save" aria-label="Save question" disabled={!draft.trim()}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+                    </button>
                   </form>
                 </motion.section>
                 </motion.div>

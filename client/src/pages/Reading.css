@@ -314,53 +314,38 @@
 .game-gap--visited { color: #a34525; }
 .game-gap--answered { color: #daa638; }
 .game-gap:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-/* Article 1: a single compact question surface, with the original controls. */
+/* Article 1: the question is one rounded line to write on */
 .question-panel {
   position: relative;
   z-index: 7;
   margin: calc(var(--u) * 12) 0;
-  padding: clamp(12px, 2.5vw, 18px);
-  border: 1px solid #ded9cf;
-  border-radius: 16px;
-  background: #faf8f3;
-  box-shadow: 0 4px 14px rgba(48, 41, 30, .10);
+  padding: 5px 5px 5px 18px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 6px 24px rgba(20, 22, 26, .14);
 }
-.question-panel__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
-  color: #6d665b;
-  font: 700 calc(var(--u) * 12) var(--text);
-  letter-spacing: 1px;
+.question-panel:focus-within { box-shadow: 0 0 0 1.5px rgba(20, 22, 26, .45), 0 6px 24px rgba(20, 22, 26, .14); }
+.question-panel__form { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; border: 0; background: transparent; }
+/* named for screen readers; the placeholder shows the question */
+.question-panel__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.question-panel__form input { flex: 1; min-width: 0; height: 40px; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; color: #141414; font: 400 16px/1.3 var(--sans); text-overflow: ellipsis; }
+.question-panel__form button { flex: none; min-height: 40px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.question-panel__clear { color: #30291e; font: 400 13px var(--sans); text-decoration: underline; }
+.question-panel__close { width: 32px; color: #6d665b; font: 20px/1 var(--sans); }
+.question-panel__save { display: grid; place-items: center; width: 40px; border-radius: 50%; }
+.question-panel__form .question-panel__save { background: #141414; color: #fff; }
+.question-panel__form .question-panel__save:disabled { opacity: .25; cursor: default; }
+.question-panel__form button:focus-visible { outline: 2px solid #8c877a; outline-offset: 1px; }
+/* on narrow screens the placeholder shrinks so the whole question shows; typed text stays 16px, which keeps iPhones from zooming */
+@media (max-width: 480px) {
+  .question-panel { padding-left: 14px; }
+  .question-panel__form input::placeholder { font-size: 14px; }
+  .question-panel__form .question-panel__close { width: 24px; }
 }
-.question-panel__tools { display: flex; align-items: center; gap: 6px; }
-.question-panel__marks { color: #537b55; font: 10px var(--sans); }
-.question-panel__tools button { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #6d665b; cursor: pointer; font-size: 20px; }
-.question-panel__tools button:hover { background: rgba(48, 41, 30, .06); }
-.question-panel__form { padding: 0; border: 0; background: transparent; }
-.question-panel__label { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px; }
-.question-panel__label label { font: 700 calc(var(--u) * 15) var(--text); }
-.question-panel__label > span { color: #4f7549; font: 400 calc(var(--u) * 8) var(--sans); letter-spacing: 1.5px; }
-.question-panel__form input {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: calc(var(--u) * 44);
-  padding: 9px 12px;
-  border: 1px solid #ded9cf;
-  border-radius: 8px;
-  background: #fffdf9;
-  color: #222;
-  font: 400 calc(var(--u) * 16) var(--text);
+@media (max-width: 360px) {
+  .question-panel { padding-left: 11px; }
+  .question-panel__form input::placeholder { font-size: 12.5px; }
 }
-.question-panel__form input:focus-visible { outline: 2px solid #8c877a; outline-offset: 1px; }
-.question-panel__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; }
-.question-panel__actions button { min-height: 44px; padding: 8px 14px; border: 1px solid #30291e; border-radius: 8px; background: #30291e; color: #fbf8f3; text-transform: uppercase; letter-spacing: 1px; font: 400 calc(var(--u) * 10) var(--text); cursor: pointer; }
-.question-panel__actions button:disabled { opacity: .5; cursor: not-allowed; }
-.question-panel__actions .question-panel__clear { min-width: 44px; padding: 5px 8px; border: 0; background: transparent; color: #30291e; text-decoration: underline; text-transform: none; letter-spacing: 0; }
-.question-panel__tools button:focus-visible, .question-panel__actions button:focus-visible { outline: 2px solid #8c877a; outline-offset: 2px; }
 .read--question-open > .read__bar,
 .read--question-open > .hero,
 .read--question-open .read__body > :not(.question-wrap):not(.question-panel):not(.read__context) { filter: blur(5px); }
@@ -735,29 +720,6 @@
 .read .read__body > .read__author:first-child, .read .read__body .read__author { margin-top: calc(var(--u) * 8); }
 .read .read__head { padding-bottom: calc(var(--u) * 4); }
 
-/* the first-time bubble under the Game info button: same white bubble as the one on the game switch, pointing up at the button */
-.game-hint__nudge {
-  position: absolute; top: calc(100% + 12px); right: -6px; z-index: 3; margin: 0;
-  padding: 7px 12px; border-radius: 12px; background: #fff; border: 1px solid rgba(20, 22, 26, 0.12);
-  box-shadow: 0 4px 14px rgba(20, 22, 26, 0.14);
-  font: 600 12px/1.2 var(--text); text-align: center; white-space: nowrap; color: var(--ink); pointer-events: none;
-  animation: tip-bob 2.4s ease-in-out infinite;
-}
-.game-hint__nudge::after {
-  content: ''; position: absolute; top: -5px; right: 18px; width: 9px; height: 9px;
-  background: #fff; border-left: 1px solid rgba(20, 22, 26, 0.12); border-top: 1px solid rgba(20, 22, 26, 0.12);
-  transform: rotate(45deg);
-}
-@media (prefers-reduced-motion: reduce) { .game-hint__nudge { animation: none; } }
-.read .game-hint__nudge { padding: 7px 12px; font: 600 12px/1.25 var(--text); width: max-content; max-width: none; }
-/* in the picture's control row the bubble sits above the button, like the one on the switch, and the card opens upward too */
-.hero__row .game-hint__nudge { top: auto; bottom: calc(100% + 12px); right: -4px; }
-.hero__row .game-hint__nudge::after { top: auto; bottom: -5px; right: 14px; transform: rotate(225deg); }
-/* in the author row the bubble pops up above the button, exactly like the one over the game switch */
-.game-hint__nudge { top: auto; bottom: calc(100% + 12px); right: -4px; animation: tip-bob 2.4s ease-in-out infinite; }
-.game-hint__nudge::after { top: auto; bottom: -5px; right: 14px; border: 0; transform: rotate(45deg); }
-.read .game-hint__nudge { border: 0; box-shadow: none; margin: 0 !important; }
-@media (prefers-reduced-motion: reduce) { .game-hint__nudge { animation: none; } }
 
 /* Article 2: a desktop right-hand drawer, inline choices on smaller screens. */
 .call-paragraph { display: contents; }
@@ -791,3 +753,13 @@
   .call-options--sidebar .call-options__description { margin-bottom: 16px; }
   .call-options--sidebar li > button { font-size: 17px; line-height: 1.5; padding: 12px 4px; }
 }
+
+/* every article's game switch: a white track, with a distinct sliding knob and dark icons */
+.read.read .hero__game .toggle,
+.read.read .hero__game .toggle.is-on { background: #fff; border-color: #fff; }
+.read.read .hero__game .toggle__knob,
+.read.read .hero__game .toggle.is-on .toggle__knob,
+.read.read .hero__game .toggle__knob:active { background: #edf0f3; box-shadow: inset 0 0 0 1px #b9c0c9, 0 1px 2px rgba(0,0,0,.15); }
+.read.read .hero__game .toggle__icon,
+.read.read .hero__game .toggle.is-on .toggle__icon,
+.read.read .hero__game .toggle__idle-feather { color: #1a1d24; filter: none; }

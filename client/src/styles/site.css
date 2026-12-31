@@ -101,6 +101,9 @@
 .cs .masthead--account .wordmark{grid-column:2}
 .cs .masthead__account{grid-column:3;justify-self:end;display:inline-flex;align-items:center;min-height:44px;margin-block:-4px;padding:6px 0;color:var(--r-ink);text-decoration:none;font:600 11px/16px var(--label);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .cs .masthead__account:hover{text-decoration:underline;text-underline-offset:4px}
+.cs .masthead__account--icon{justify-content:center;width:44px;padding:0;margin-right:-10px}
+.cs .masthead__account--icon svg{box-sizing:content-box;padding:7px;border:1px solid currentColor;border-radius:50%}
+.cs .masthead__account--icon:focus-visible{outline:2px solid var(--r-ink);outline-offset:-2px;border-radius:50%}
 .cs .masthead .signout{display:none}
 .cs.in-room .masthead .signout{display:block}
 .cs #view-room{background:var(--r-bg);color:var(--r-ink);flex:1;display:flex;flex-direction:column}
@@ -1123,7 +1126,15 @@
 /* ---------- "How the Blot works": looping demos inside the companion ---------- */
 .at .at-guide { display: grid; gap: 8px; }
 .at .at-guide__intro { margin: 2px 4px 4px; font: italic 400 13px/1.35 var(--text, Georgia, serif); color: rgba(20, 22, 26, 0.7); }
-.at .at-guide__card { margin: 0; display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 12px; border-radius: 18px; background: rgba(255, 255, 255, 0.4); border: 1px solid rgba(255, 255, 255, 0.75); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(20, 22, 26, 0.1); }
+.at .at-guide__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.at .at-guide__card { margin: 0; display: grid; align-content: start; justify-items: center; gap: 6px; padding: 8px; text-align: center; border-radius: 18px; background: rgba(255, 255, 255, 0.4); border: 1px solid rgba(255, 255, 255, 0.75); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(20, 22, 26, 0.1); }
+.at .at-guide__switch { display: flex; justify-content: space-between; align-items: center; min-height: 40px; padding: 8px 12px; border-radius: 18px; background: rgba(255, 255, 255, 0.4); border: 1px solid rgba(255, 255, 255, 0.75); font: 700 12.5px/1.35 Inter, system-ui, sans-serif; color: #14161a; text-align: left; cursor: pointer; }
+.at .at-guide__switch:focus-visible { outline: 2px solid #14161a; outline-offset: 2px; }
+/* short screens: smaller scenes and no intro line, so the keyboard row stays in view */
+@media (max-height: 640px) {
+  .at .at-guide__intro { display: none; }
+  .at .at-guide__scene { width: 66px; height: 40px; }
+}
 .at .at-guide__keyboard { display: grid; gap: 5px; padding: 10px 12px; border-radius: 18px; background: rgba(255, 255, 255, 0.4); border: 1px solid rgba(255, 255, 255, 0.75); font: 400 12.5px/1.35 Inter, system-ui, sans-serif; color: #14161a; }
 .at .at-guide__keyboard > strong { font-weight: 700; }
 .at .at-guide__keyboard > span { color: rgba(20, 22, 26, 0.72); }
@@ -1131,7 +1142,7 @@
 .at .at-guide__keyboard dl > div { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: start; gap: 8px; }
 .at .at-guide__keyboard dd { margin: 0; }
 .at .at-guide__keyboard kbd { display: inline-block; padding: 2px 5px; border: 1px solid rgba(20, 22, 26, 0.28); border-radius: 5px; font: 600 11px/1.25 Inter, system-ui, sans-serif; }
-.at .at-guide__scene { width: 92px; height: 55px; border-radius: 10px; background: rgba(20, 22, 26, 0.05); overflow: hidden; }
+.at .at-guide__scene { width: 88px; height: 53px; border-radius: 10px; background: rgba(20, 22, 26, 0.05); overflow: hidden; }
 .at .at-guide__card figcaption { display: grid; gap: 3px; min-width: 0; }
 .at .at-guide__card strong { font: 700 15px/1.2 var(--display, Georgia, serif); color: #14161a; }
 .at .at-guide__card span { font: 400 12.5px/1.35 Inter, system-ui, sans-serif; color: rgba(20, 22, 26, 0.72); }
@@ -1260,3 +1271,9 @@
 @media (prefers-reduced-motion: reduce) {
   .cs.in-room .r-filter, .cs.in-room .r-filter .r-sort__btn { transition: none; }
 }
+
+/* the panel's list scrolls, so anything drawn outside a button is cut at its edges: focus rings sit inside */
+.at .at__panel .at__content :focus-visible { outline: 2px solid rgba(20, 22, 26, 0.75); outline-offset: -2px; box-shadow: none; }
+
+/* asked after the first Enter; it sits at the top of the page's foot, clear of the Companion and its receipt button */
+.at__confirm { position: fixed; z-index: 60; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; margin: 0; padding: 10px 16px; border-radius: 999px; background: #14161a; color: #fbfbfa; font: 600 13px/1.35 Inter, system-ui, sans-serif; white-space: nowrap; box-shadow: 0 6px 20px rgba(20, 22, 26, .22); pointer-events: none; }

@@ -256,7 +256,7 @@ export const article6 = {
   gameInfo: {
     title: 'Four cups, seven seats.',
     body: [
-      'Find where the old man’s promise comes true. Tap the cups, then a seat. Use + to stack, and tap a placed cup to take it back.',
+      'Find where the old man’s promise comes true. Tap the cups once, then tap + for each cup. Tap + again to stack, or a placed cup to take it back.',
       GAME_DISCLAIMER,
     ],
   },

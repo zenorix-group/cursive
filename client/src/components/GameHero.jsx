@@ -8,7 +8,6 @@ import { usePlaying } from '../lib/companion.js'
 // The picture at the top of a game article: the "Game info" button and card, and the switch that turns the game on and off.
 // Styled by Reading.css. Used by the articles built from article 3 on.
 const usedKey = (name) => `cursive:used:${name}`
-const wasUsed = (name) => { try { return localStorage.getItem(usedKey(name)) === '1' } catch { return false } }
 const markUsed = (name) => { try { localStorage.setItem(usedKey(name), '1') } catch { /* storage unavailable */ } }
 const spring = { type: 'spring', stiffness: 210, damping: 26, mass: 0.9 }
 
@@ -17,15 +16,6 @@ const spring = { type: 'spring', stiffness: 210, damping: 26, mass: 0.9 }
 function GameHero({ article, image, game, setGame, KnobIcon, EndIcon, switchLabel = 'Game mode', headline }) {
   usePlaying(game)
   const [hintOpen, setHintOpen] = useState(false)
-  const [hintSeen, setHintSeen] = useState(() => wasUsed(`hint:${article.number}`))
-  // the "Tap here to see how the game works" bubble stays for 15 seconds after the game is switched on, then folds back into the button
-  const [nudgeOn, setNudgeOn] = useState(false)
-  useEffect(() => {
-    if (!game || hintSeen) { setNudgeOn(false); return undefined }
-    setNudgeOn(true)
-    const t = setTimeout(() => setNudgeOn(false), 15000)
-    return () => clearTimeout(t)
-  }, [game, hintSeen])
   const hintRef = useRef(null)
   const trackRef = useRef(null)
   const knobRef = useRef(null)
@@ -73,20 +63,6 @@ function GameHero({ article, image, game, setGame, KnobIcon, EndIcon, switchLabe
   useEffect(() => { const el = document.getElementById('game-info-slot'); setHintSlot((prev) => (prev === el ? prev : el)) })
   const hintNode = game ? (
             <div className="game-hint" ref={hintRef}>
-              <AnimatePresence>
-                {nudgeOn && !hintOpen && (
-                  <motion.p
-                    key="hint-nudge"
-                    className="game-hint__nudge"
-                    initial={{ opacity: 0, y: -10, scale: 0.85 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -6, scale: 0.9 }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                  >
-                    Tap here to see<br />how the game works.
-                  </motion.p>
-                )}
-              </AnimatePresence>
               <p className="game-hint__tip" aria-hidden="true">Game info</p>
               <button
                 type="button"
@@ -94,7 +70,7 @@ function GameHero({ article, image, game, setGame, KnobIcon, EndIcon, switchLabe
                 aria-label="Game info"
                 aria-expanded={hintOpen}
                 aria-controls="game-instructions"
-                onClick={() => { markUsed(`hint:${article.number}`); setHintSeen(true); setHintOpen((open) => !open) }}
+                onClick={() => { setHintOpen((open) => !open) }}
               >
                 <img src={feather} alt="" />
               </button>

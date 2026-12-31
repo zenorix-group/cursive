@@ -13,6 +13,7 @@ import './Reading.css'
 import './ReArrange.css'
 import BrandLink from '../components/BrandLink.jsx'
 import { useFiling, usePlainNext } from '../lib/companion.js'
+import { prepareReadingReceipt } from '../data/prepareReadingReceipt.js'
 
 const iconProps = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
 // the game switch for article 5: the pilcrow marker, and the book the moments come from
@@ -141,7 +142,7 @@ function ReArrange({ article = article5 }) {
       log('file', { from })
       update({ filed: true })
     }
-    navigate('/receipt/5')
+    prepareReadingReceipt(5).catch(() => { /* the receipt page shows errors and offers retry */ }); navigate('/receipt/5')
   }, [navigate])
   const plainNext = usePlainNext(5)
   useFiling(5, file, setGame)
